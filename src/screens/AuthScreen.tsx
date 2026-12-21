@@ -1,69 +1,66 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AlertSymbol } from "../components/AlertSymbol";
 import { Icon } from "../components/Icon";
-import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 import { errorMessage } from "../lib/api";
 import { supabase } from "../lib/supabase";
 
-type Mode = "login" | "signup";
+// Connexion sans mot de passe : un code aléatoire à usage unique est envoyé
+// par e-mail (généré et vérifié par Supabase, valable 1 h, remplacé à chaque
+// nouvelle demande). Le compte est créé au premier code validé.
+const RESEND_SECONDS = 60;
 
-const SIGNUP_ERRORS: Record<string, string> = {
-  invalid_email: "Adresse e-mail invalide.",
-  weak_password: "Le mot de passe doit faire au moins 8 caractères.",
-  email_taken: "Un compte existe déjà avec cet e-mail. Connecte-toi.",
-  rate_limited: "Trop de comptes créés d'ici. Réessaie dans une heure.",
-};
-
-async function createAccount(email: string, password: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/signup`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-      body: JSON.stringify({ email, password }),
-    });
-    if (res.ok) return null;
-    const body = await res.json().catch(() => ({}));
-    return SIGNUP_ERRORS[body?.error] ?? "Impossible de créer le compte. Réessaie.";
-  } catch {
-    return "Pas de connexion internet. Réessaie.";
+function sendError(error: { status?: number; message?: string; code?: string }) {
+  const msg = (error.message ?? "").toLowerCase();
+  if (error.status === 429 || msg.includes("rate limit")) {
+    return "Trop de demandes. Attends une minute avant de redemander un code.";
   }
+  if (msg.includes("not authorized") || msg.includes("not allowed")) {
+    return "L'envoi d'e-mails n'est pas encore activé pour cette adresse. Réessaie un peu plus tard.";
+  }
+  return errorMessage(error);
 }
 
 export function AuthScreen() {
-  const [mode, setMode] = useState<Mode>("signup");
+  const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [wait, setWait] = useState(0);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const sendCode = async (e?: FormEvent) => {
+    e?.preventDefault();
     setError(null);
+    setInfo(null);
     const clean = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return setError("Adresse e-mail invalide.");
-    if (password.length < 8) return setError("Le mot de passe doit faire au moins 8 caractères.");
     setBusy(true);
-    if (mode === "signup") {
-      const err = await createAccount(clean, password);
-      if (err) {
-        setBusy(false);
-        if (err === SIGNUP_ERRORS.email_taken) setMode("login");
-        return setError(err);
-      }
-    }
-    const { error } = await supabase.auth.signInWithPassword({ email: clean, password });
+    const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true } });
     setBusy(false);
-    if (error) {
-      if (error.status === 429) return setError("Trop d'essais. Attends quelques minutes.");
-      if (error.status === 400) return setError("E-mail ou mot de passe incorrect.");
-      return setError(errorMessage(error));
-    }
+    if (error) return setError(sendError(error));
+    setEmail(clean);
+    setCode("");
+    setStep("code");
+    setWait(RESEND_SECONDS);
+    setInfo("Code envoyé ! Regarde ta boîte mail (et les spams).");
   };
 
-  const switchMode = (m: Mode) => {
-    setMode(m);
+  const verify = async (e: FormEvent) => {
+    e.preventDefault();
     setError(null);
+    const token = code.replace(/\D/g, "");
+    if (token.length < 6) return setError("Le code contient au moins 6 chiffres.");
+    setBusy(true);
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    setBusy(false);
+    if (error) setError("Code incorrect ou expiré. Vérifie le dernier e-mail reçu, ou demande un nouveau code.");
   };
 
   return (
@@ -75,43 +72,37 @@ export function AuthScreen() {
       </div>
 
       <div className="card auth-card">
-        <div className="seg" role="tablist">
-          <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "on" : ""}
-            onClick={() => switchMode("signup")}>Créer un compte</button>
-          <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""}
-            onClick={() => switchMode("login")}>Me connecter</button>
-        </div>
-
-        <form onSubmit={submit}>
-          <label className="label" htmlFor="email">Ton adresse e-mail</label>
-          <div className="input-icon">
-            <Icon name="mail" size={20} />
-            <input id="email" type="email" inputMode="email" autoComplete="email" placeholder="prenom@exemple.fr"
-              value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-
-          <label className="label" htmlFor="password" style={{ marginTop: 14 }}>
-            {mode === "signup" ? "Choisis un mot de passe" : "Ton mot de passe"}
-          </label>
-          <div className="input-icon">
-            <Icon name="lock" size={20} />
-            <input id="password" type={show ? "text" : "password"} placeholder="8 caractères minimum"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button type="button" className="input-action" onClick={() => setShow((s) => !s)}
-              aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
-              <Icon name="eye" size={20} />
-            </button>
-          </div>
-          {mode === "signup" && (
-            <p className="hint">Un compte par personne, enfants compris. Retiens bien ton mot de passe.</p>
-          )}
-
-          {error && <p className="error">{error}</p>}
-          <button className="btn primary big spring" disabled={busy}>
-            {busy ? "Un instant…" : mode === "signup" ? "Créer mon compte" : "Me connecter"}
-          </button>
-        </form>
+        {step === "email" ? (
+          <form onSubmit={sendCode}>
+            <label className="label" htmlFor="email">Ton adresse e-mail</label>
+            <div className="input-icon">
+              <Icon name="mail" size={20} />
+              <input id="email" type="email" inputMode="email" autoComplete="email" placeholder="prenom@exemple.fr"
+                value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+            </div>
+            <p className="hint">On t'envoie un code par e-mail. Pas de mot de passe à retenir. Un compte par personne, enfants compris.</p>
+            {error && <p className="error">{error}</p>}
+            <button className="btn primary big spring" disabled={busy}>{busy ? "Envoi…" : "Recevoir mon code"}</button>
+          </form>
+        ) : (
+          <form onSubmit={verify}>
+            <label className="label" htmlFor="code">Code reçu par e-mail</label>
+            <input id="code" className="code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={10}
+              placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus />
+            <p className="hint">Envoyé à <strong>{email}</strong></p>
+            {info && <p className="ok">{info}</p>}
+            {error && <p className="error">{error}</p>}
+            <button className="btn primary big spring" disabled={busy}>{busy ? "Vérification…" : "Me connecter"}</button>
+            <div className="row between" style={{ marginTop: 14 }}>
+              <button type="button" className="link" onClick={() => { setStep("email"); setCode(""); setError(null); setInfo(null); }}>
+                Changer d'adresse
+              </button>
+              <button type="button" className="link" disabled={busy || wait > 0} onClick={() => sendCode()}>
+                {wait > 0 ? `Renvoyer (${wait} s)` : "Renvoyer le code"}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       <p className="auth-foot">

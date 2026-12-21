@@ -10,7 +10,8 @@ l'itinéraire (Google Maps, Apple Plans, Waze) et les numéros d'urgence (17, 18
 
 ## Fonctionnalités (V1 — Famille)
 
-- Connexion par **e-mail + mot de passe** (aucun numéro de téléphone), un compte par personne, enfants compris.
+- Connexion par **code reçu par e-mail** (code aléatoire à usage unique, valable 1 h, pas de mot de passe),
+  un compte par personne, enfants compris.
 - **Groupes illimités** (« Famille », « Potes de Saint-Gilles »…) avec rôles : créateur, administrateurs, membres.
   Un admin peut nommer d'autres admins.
 - **Invitation par code** → demande envoyée aux admins → validation dans l'appli.
@@ -61,11 +62,14 @@ npm run icons          # régénère les icônes
 ### Héberger ta propre instance
 
 1. Crée un projet Supabase, applique `supabase/migrations/0001_init.sql`.
-2. Déploie `supabase/functions/send-push` et `supabase/functions/signup`, sans vérification JWT
-   (elles font leurs propres contrôles). `signup` crée les comptes déjà confirmés : aucun envoi d'e-mail n'est nécessaire.
+2. Déploie `supabase/functions/send-push` sans vérification JWT (la fonction s'authentifie elle-même).
 3. Génère une paire de clés VAPID et remplis la table `private.app_config` :
    `functions_url`, `internal_secret` (aléatoire), `vapid_public`, `vapid_private`, `vapid_subject`.
-4. Copie `.env.example` en `.env.local` et renseigne l'URL, la clé publishable et la clé publique VAPID.
+4. Dans Supabase → Authentication :
+   - **Emails → Templates** : dans « Confirm signup » et « Magic link », remplace le contenu par `{{ .Token }}` (le code seul).
+   - **Emails → SMTP Settings** : branche un vrai service d'envoi (Gmail, Brevo…). Sans lui, Supabase n'envoie
+     les e-mails qu'aux membres de l'équipe du projet.
+5. Copie `.env.example` en `.env.local` et renseigne l'URL, la clé publishable et la clé publique VAPID.
 
 ## Licence
 
