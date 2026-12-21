@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette – Application d'alerte famille</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f33;--txt:#f3f5fb;--mut:#9aa3bd;--red:#e5334b;--red2:#ff5a6e;--ok:#2fbf71;--blue:#4c7dff}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#07080f;color:var(--txt);padding:24px}
+  h1{font-size:20px;text-align:center;margin-bottom:4px}
+  .sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:24px}
+  .row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .cap{font-size:13px;color:var(--mut)}
+  .phone{width:300px;height:620px;background:var(--bg);border-radius:34px;border:8px solid #2a2f48;padding:18px 16px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-bottom:12px}
+  .pill{background:var(--card);border-radius:20px;padding:6px 12px;font-size:12px}
+  h2{font-size:18px;margin:4px 0 2px}
+  .tiny{font-size:12px;color:var(--mut)}
+  .big{border:0;border-radius:50%;width:150px;height:150px;margin:14px auto 6px;display:block;color:#fff;font-weight:700;font-size:17px;cursor:pointer;background:radial-gradient(circle at 35% 30%,var(--red2),var(--red));box-shadow:0 0 0 10px rgba(229,51,75,.18),0 0 0 22px rgba(229,51,75,.08)}
+  .big.world{width:96px;height:96px;font-size:13px;background:radial-gradient(circle at 35% 30%,#6f98ff,var(--blue));box-shadow:0 0 0 6px rgba(76,125,255,.18);margin-top:8px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .seg button{background:var(--card);border:1px solid transparent;color:var(--txt);border-radius:12px;padding:9px 6px;font-size:12px;cursor:pointer}
+  .seg button.on{border-color:var(--red2);background:#2a1f2c}
+  .toggle{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px}
+  .sw{width:38px;height:22px;border-radius:12px;background:var(--blue);position:relative}
+  .sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .nav{margin-top:auto;display:flex;justify-content:space-around;font-size:11px;color:var(--mut);padding-top:10px;border-top:1px solid #262c45}
+  /* countdown */
+  .alert-bg{background:linear-gradient(180deg,#3a0f1a,var(--bg))}
+  .ring{width:190px;height:190px;margin:26px auto 10px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800}
+  .cancel{border:0;background:#fff;color:#111;border-radius:16px;padding:16px;font-size:16px;font-weight:700;width:100%;cursor:pointer;margin-top:auto}
+  .status{background:var(--card);border-radius:12px;padding:10px 12px;font-size:12px;margin-top:8px;color:var(--mut)}
+  .status b{color:var(--txt)}
+  /* intervention */
+  .hero{background:var(--red);border-radius:16px;padding:14px;text-align:center;animation:pulse 1.2s infinite}
+  .hero .t{font-size:13px;letter-spacing:2px;font-weight:700}
+  .hero .s{font-size:21px;font-weight:800;margin-top:2px}
+  @keyframes pulse{50%{background:#b9243a}}
+  .map{height:110px;border-radius:14px;margin-top:8px;background:repeating-linear-gradient(45deg,#1d2440,#1d2440 10px,#222a4a 10px,#222a4a 20px);position:relative;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut)}
+  .dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 8px rgba(255,90,110,.25);left:55%;top:40%}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .grid3 a,.sos a{background:var(--card);border-radius:10px;text-align:center;padding:9px 2px;font-size:11px;color:var(--txt);text-decoration:none}
+  .sos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .sos a{background:#3a1a22;font-weight:800;font-size:15px;padding:10px 0}
+  .go{border:0;background:var(--ok);color:#fff;border-radius:12px;padding:12px;font-weight:700;width:100%;margin-top:8px;font-size:14px;cursor:pointer}
+  .note{max-width:960px;margin:26px auto 0;color:var(--mut);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>🚨 Maquette – alerte famille</h1>
+<p class="sub">Données fictives. Clique sur les gestes, sur « Alerte » et sur « Annuler » pour tester.</p>
+
+<div class="row">
+
+  <!-- 1. ACCUEIL -->
+  <div class="col">
+    <div class="phone" id="p1">
+      <div class="top"><span>9:41</span><span class="pill">👤 Léa</span></div>
+      <h2>Mes groupes</h2>
+      <div class="tiny">Famille · Potés de Saint-Gilles</div>
+      <button class="big" id="bigBtn">🚨<br>ALERTE<br>FAMILLE</button>
+      <div class="tiny" style="text-align:center" id="hint">Maintiens appuyé pour déclencher</div>
+      <div class="toggle"><span>🌍 Groupe Monde</span><span class="sw"></span></div>
+      <button class="big world" id="worldBtn">ALERTE<br>MONDE</button>
+      <div class="tiny" style="text-align:center">L'alerte Monde prévient aussi tes groupes privés</div>
+      <div class="seg" id="seg">
+        <button class="on" data-h="Maintiens appuyé pour déclencher">Appui long</button>
+        <button data-h="Un seul appui déclenche l'alerte">Appui simple</button>
+        <button data-h="Appuie 2 fois en moins de 2 secondes">Double appui</button>
+        <button data-h="Glisse le bouton de gauche à droite">Glisser →</button>
+      </div>
+      <div class="nav"><span>🏠 Accueil</span><span>👥 Groupes</span><span>🕘 Historique</span><span>⚙️ Réglages</span></div>
+    </div>
+    <div class="cap">1 · Accueil et choix du geste</div>
+  </div>
+
+  <!-- 2. COMPTE A REBOURS -->
+  <div class="col">
+    <div class="phone alert-bg" id="p2">
+      <div class="top"><span>9:41</span><span class="pill" id="state">🔴 Alerte armée</span></div>
+      <h2 style="text-align:center">Alerte envoyée</h2>
+      <div class="tiny" style="text-align:center">Tes proches sont déjà prévenus. Tu peux annuler.</div>
+      <div class="ring">
+        <svg width="190" height="190"><circle cx="95" cy="95" r="85" stroke="#3a2030" stroke-width="12" fill="none"/>
+        <circle id="arc" cx="95" cy="95" r="85" stroke="#ff5a6e" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="534" stroke-dashoffset="0"/></svg>
+        <div class="n" id="cnt">10</div>
+      </div>
+      <div class="status">📍 Position partagée en direct<br><b>Famille</b> : 3 proches notifiés</div>
+      <div class="status" id="after">Sans annulation, l'alerte reste active jusqu'à ce que tu la termines.</div>
+      <button class="cancel" id="cancelBtn">ANNULER L'ALERTE</button>
+    </div>
+    <div class="cap">2 · Compte à rebours de 10 s (annulation seulement)</div>
+  </div>
+
+  <!-- 3. INTERVENTION -->
+  <div class="col">
+    <div class="phone">
+      <div class="top"><span>9:42</span><span class="pill">📍 Suivi en direct</span></div>
+      <div class="hero"><div class="t">ALERTE</div><div class="s">Secourez Léa</div></div>
+      <div class="map"><span>Carte (position en direct)</span><div class="dot"></div></div>
+      <div class="tiny" style="margin-top:6px">À 1,2 km · mise à jour il y a 3 s · batterie 41 %</div>
+      <div class="grid3">
+        <a href="#">Google Maps</a><a href="#">Apple Plans</a><a href="#">Waze</a>
+      </div>
+      <div class="grid3" style="grid-template-columns:1fr"><a href="#">📋 Copier la position</a></div>
+      <button class="go" id="goBtn">🏃 J'y vais</button>
+      <div class="sos"><a href="tel:17">17</a><a href="tel:18">18</a><a href="tel:15">15</a><a href="tel:112">112</a></div>
+      <div class="tiny" style="margin-top:6px;text-align:center">Police · Pompiers · SAMU · Urgence UE</div>
+      <div class="status" id="eng" style="display:none">✅ Léa et le groupe sont prévenus : tu arrives.</div>
+    </div>
+    <div class="cap">3 · Écran d'intervention (ouvert depuis la notification)</div>
+  </div>
+
+</div>
+
+<p class="note">Notification type : « 🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre ! ». Cette maquette est un visuel : aucune alerte réelle n'est envoyée.</p>
+
+<script>
+  const hint=document.getElementById('hint');
+  document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); hint.textContent=b.dataset.h;
+  });
+  let t=10,timer=null,cancelled=false;
+  const cnt=document.getElementById('cnt'),arc=document.getElementById('arc'),
+        state=document.getElementById('state'),after=document.getElementById('after'),
+        cancelBtn=document.getElementById('cancelBtn');
+  function start(){
+    clearInterval(timer);t=10;cancelled=false;cnt.textContent=t;arc.style.transition='none';
+    arc.style.strokeDashoffset=0;state.textContent='🔴 Alerte armée';
+    after.textContent="Sans annulation, l'alerte reste active jusqu'à ce que tu la termines.";
+    cancelBtn.textContent="ANNULER L'ALERTE";
+    setTimeout(()=>{arc.style.transition='stroke-dashoffset 10s linear';arc.style.strokeDashoffset=534},30);
+    timer=setInterval(()=>{ if(cancelled)return; t--; cnt.textContent=Math.max(t,0);
+      if(t<=0){clearInterval(timer);cnt.textContent='✔';state.textContent='🔴 Alerte active';
+        after.textContent="Le délai d'annulation est écoulé : l'alerte reste active.";cancelBtn.textContent="TERMINER L'ALERTE (code)";}
+    },1000);
+  }
+  document.getElementById('bigBtn').onclick=start;
+  document.getElementById('worldBtn').onclick=start;
+  cancelBtn.onclick=()=>{ if(t>0){cancelled=true;clearInterval(timer);arc.style.transition='none';
+    cnt.textContent='✖';state.textContent='🟢 Annulée';after.textContent='Alerte annulée. Tes proches reçoivent « fausse alerte ».';} };
+  document.getElementById('goBtn').onclick=()=>{document.getElementById('eng').style.display='block'};
+  start();
+</script>
+</body>
+</html>

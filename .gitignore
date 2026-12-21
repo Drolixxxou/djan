@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-desktop/
+release/
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.vscode/
+.idea/
+.claude/

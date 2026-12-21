@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choix de la police – Application d'alerte famille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Inter:wght@400;600;800&family=Nunito:wght@400;700;900&family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1220;--card:#171c2e;--txt:#f3f5fb;--mut:#9aa3bd;--red:#e5334b;--red2:#ff5a6e;--blue:#4c7dff}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#07080f;color:var(--txt);padding:28px 20px}
+  header{max-width:1100px;margin:0 auto 22px}
+  header h1{font-size:20px}
+  header p{color:var(--mut);font-size:13px;margin-top:4px}
+  .grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+  .card{background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;border:1px solid #232a45}
+  .meta{display:flex;justify-content:space-between;align-items:baseline;font-family:system-ui,sans-serif}
+  .num{font-size:12px;color:var(--mut)}
+  .name{font-size:15px;font-weight:700}
+  .tag{font-size:11px;background:#232a45;border-radius:20px;padding:3px 9px;color:var(--mut)}
+  .mood{font-family:system-ui,sans-serif;font-size:12px;color:var(--mut);line-height:1.45}
+  .phone{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .title{font-size:24px;font-weight:800;line-height:1.1}
+  .notif{background:#1d2338;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35}
+  .notif b{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:2px;letter-spacing:.5px}
+  .row{display:flex;gap:8px;align-items:center}
+  .btn{flex:1;border-radius:12px;padding:12px 6px;text-align:center;font-weight:800;font-size:15px;letter-spacing:.5px}
+  .btn.red{background:var(--red)}
+  .btn.blue{background:var(--blue)}
+  .sos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .sos span{background:#3a1a22;border-radius:10px;text-align:center;padding:8px 0;font-weight:800;font-size:18px}
+  .body{font-size:13px;color:#c9cfe0;line-height:1.45}
+  .glyphs{font-size:13px;color:var(--mut)}
+  footer{max-width:1100px;margin:22px auto 0;color:var(--mut);font-size:12px}
+
+  .f1 .phone{font-family:'Plus Jakarta Sans',sans-serif}
+  .f2 .phone{font-family:'Inter',sans-serif}
+  .f3 .phone{font-family:'Nunito',sans-serif}
+  .f4 .phone{font-family:'Atkinson Hyperlegible',sans-serif}
+  .f5 .phone{font-family:'Outfit',sans-serif}
+  .f6 .phone{font-family:'Inter',sans-serif}
+  .f6 .title,.f6 .btn{font-family:'Fraunces',serif}
+</style>
+</head>
+<body>
+<header>
+  <h1>Choix de la police</h1>
+  <p>Chaque carte montre la même interface avec une police différente. Toutes sont gratuites et open source (licence SIL OFL), donc compatibles avec un projet open source.</p>
+</header>
+
+<div class="grid">
+
+  <div class="card f1">
+    <div class="meta"><span class="name">1 · Plus Jakarta Sans</span><span class="tag">Géométrique moderne</span></div>
+    <div class="mood">Fraîche, propre, un peu chaleureuse. Le style des applis modernes (banque en ligne, startups). Très bon équilibre entre sérieux et sympathique.</div>
+    <div class="phone">
+      <div class="title">Secourez Léa</div>
+      <div class="notif"><b>ALERTE · MAINTENANT</b>🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre !</div>
+      <div class="row"><div class="btn red">ALERTE</div><div class="btn blue">MONDE</div></div>
+      <div class="sos"><span>17</span><span>18</span><span>15</span><span>112</span></div>
+      <div class="body">Position mise à jour il y a 3 s · à 1,2 km</div>
+      <div class="glyphs">À â é è ê ë ç ô ù — 0123456789</div>
+    </div>
+  </div>
+
+  <div class="card f2">
+    <div class="meta"><span class="name">2 · Inter</span><span class="tag">Neutre / système</span></div>
+    <div class="mood">Ultra lisible, très sobre, proche des polices d'iOS et d'Android. Rassurante et « officielle ». Le choix le plus sûr, mais le moins original.</div>
+    <div class="phone">
+      <div class="title">Secourez Léa</div>
+      <div class="notif"><b>ALERTE · MAINTENANT</b>🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre !</div>
+      <div class="row"><div class="btn red">ALERTE</div><div class="btn blue">MONDE</div></div>
+      <div class="sos"><span>17</span><span>18</span><span>15</span><span>112</span></div>
+      <div class="body">Position mise à jour il y a 3 s · à 1,2 km</div>
+      <div class="glyphs">À â é è ê ë ç ô ù — 0123456789</div>
+    </div>
+  </div>
+
+  <div class="card f3">
+    <div class="meta"><span class="name">3 · Nunito</span><span class="tag">Arrondie</span></div>
+    <div class="mood">Douce, familiale, rassurante pour les enfants. Les bouts arrondis enlèvent le côté agressif. Un peu moins « urgent » pour l'écran d'alerte.</div>
+    <div class="phone">
+      <div class="title">Secourez Léa</div>
+      <div class="notif"><b>ALERTE · MAINTENANT</b>🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre !</div>
+      <div class="row"><div class="btn red">ALERTE</div><div class="btn blue">MONDE</div></div>
+      <div class="sos"><span>17</span><span>18</span><span>15</span><span>112</span></div>
+      <div class="body">Position mise à jour il y a 3 s · à 1,2 km</div>
+      <div class="glyphs">À â é è ê ë ç ô ù — 0123456789</div>
+    </div>
+  </div>
+
+  <div class="card f4">
+    <div class="meta"><span class="name">4 · Atkinson Hyperlegible</span><span class="tag">Humaniste / accessibilité</span></div>
+    <div class="mood">Conçue par le Braille Institute pour les personnes malvoyantes : chaque lettre est impossible à confondre (1, l, I…). Idéale sous stress, en mouvement ou en plein soleil.</div>
+    <div class="phone">
+      <div class="title">Secourez Léa</div>
+      <div class="notif"><b>ALERTE · MAINTENANT</b>🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre !</div>
+      <div class="row"><div class="btn red">ALERTE</div><div class="btn blue">MONDE</div></div>
+      <div class="sos"><span>17</span><span>18</span><span>15</span><span>112</span></div>
+      <div class="body">Position mise à jour il y a 3 s · à 1,2 km</div>
+      <div class="glyphs">À â é è ê ë ç ô ù — 0123456789 — Il1 O0</div>
+    </div>
+  </div>
+
+  <div class="card f5">
+    <div class="meta"><span class="name">5 · Outfit</span><span class="tag">Géométrique affirmée</span></div>
+    <div class="mood">Formes rondes et nettes, look « tech » jeune et dynamique. Très belle en gros titres et sur les boutons, un peu moins confortable en petit texte.</div>
+    <div class="phone">
+      <div class="title">Secourez Léa</div>
+      <div class="notif"><b>ALERTE · MAINTENANT</b>🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre !</div>
+      <div class="row"><div class="btn red">ALERTE</div><div class="btn blue">MONDE</div></div>
+      <div class="sos"><span>17</span><span>18</span><span>15</span><span>112</span></div>
+      <div class="body">Position mise à jour il y a 3 s · à 1,2 km</div>
+      <div class="glyphs">À â é è ê ë ç ô ù — 0123456789</div>
+    </div>
+  </div>
+
+  <div class="card f6">
+    <div class="meta"><span class="name">6 · Fraunces + Inter</span><span class="tag">Éditoriale (duo)</span></div>
+    <div class="mood">Titres et boutons avec empattements (style magazine), texte courant en Inter. Original et élégant, mais moins « urgence » : plutôt pour une identité de marque forte.</div>
+    <div class="phone">
+      <div class="title">Secourez Léa</div>
+      <div class="notif"><b>ALERTE · MAINTENANT</b>🚨 Léa a besoin de ton aide, dépêche-toi de la rejoindre !</div>
+      <div class="row"><div class="btn red">ALERTE</div><div class="btn blue">MONDE</div></div>
+      <div class="sos"><span>17</span><span>18</span><span>15</span><span>112</span></div>
+      <div class="body">Position mise à jour il y a 3 s · à 1,2 km</div>
+      <div class="glyphs">À â é è ê ë ç ô ù — 0123456789</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Les polices se chargent depuis Google Fonts : il faut une connexion internet pour voir les différences.</footer>
+</body>
+</html>

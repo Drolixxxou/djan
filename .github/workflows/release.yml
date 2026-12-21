@@ -1,0 +1,35 @@
+# Crée l'installateur Windows et le publie dans les Releases quand on pousse
+# un tag de version (ex. : git tag v0.1.0 && git push --tags).
+name: Application PC (Windows)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      VITE_DOWNLOAD_URL: ${{ github.server_url }}/${{ github.repository }}/releases/latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:build
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: Tocsin ${{ github.ref_name }}
+          files: release/Tocsin-Setup-*.exe
+          body: |
+            ## Installer Tocsin sur PC (Windows)
+            1. Télécharge **Tocsin-Setup-….exe** ci-dessous.
+            2. Ouvre-le. Si Windows affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires** puis **Exécuter quand même** (l'application n'est pas encore signée).
+            3. Connecte-toi avec ton e-mail. Tocsin se lance avec Windows et reste près de l'horloge pour ne rater aucune alerte.
