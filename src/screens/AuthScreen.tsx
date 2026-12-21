@@ -88,7 +88,7 @@ export function AuthScreen() {
           <form onSubmit={verify}>
             <label className="label" htmlFor="code">Code reçu par e-mail</label>
             <input id="code" className="code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={10}
-              placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus />
+              placeholder="••••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus />
             <p className="hint">Envoyé à <strong>{email}</strong></p>
             {info && <p className="ok">{info}</p>}
             {error && <p className="error">{error}</p>}

@@ -1,9 +1,9 @@
 {
   "name": "tocsin",
   "productName": "Tocsin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "Tocsin — un appui, tes proches accourent. Application d'alerte familiale open source.",
+  "description": "Tocsin â€” un appui, tes proches accourent. Application d'alerte familiale open source.",
   "author": "Tocsin",
   "license": "MIT",
   "type": "module",
@@ -16,7 +16,7 @@
     "desktop": "vite build --outDir dist-desktop && electron .",
     "desktop:build": "vite build --outDir dist-desktop && electron-builder --win --publish never"
   },
-  "//": "Tout est en devDependencies : le code est regroupé par Vite, l'app PC n'embarque donc aucun node_modules.",
+  "//": "Tout est en devDependencies : le code est regroupÃ© par Vite, l'app PC n'embarque donc aucun node_modules.",
   "devDependencies": {
     "@fontsource-variable/outfit": "^5.1.0",
     "@supabase/supabase-js": "^2.49.0",
