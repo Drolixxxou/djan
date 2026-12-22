@@ -15,7 +15,7 @@ export const VAPID_PUBLIC_KEY: string =
   "BF9J41VBbFdt4C1cuTZabPaJXOLgGGwMFxhm7fKsCW1d7RXJjP5vgE7JqzNYdYwKUgJEyKM_yiDfLK6jRDLCdiw";
 
 // Adresse publique du site, pour les liens envoyés aux parents et aux enfants.
-export const SITE_URL: string = import.meta.env.VITE_SITE_URL || "https://drolixxxou.github.io/tocsin/";
+export const SITE_URL: string = import.meta.env.VITE_SITE_URL || "https://drolixxxou.github.io/djan/";
 
 // Version du texte accepté par le parent : à changer si ce texte change.
 export const CONSENT_VERSION = "2026-12-22";

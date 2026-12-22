@@ -1,7 +1,7 @@
 // Pont sécurisé entre la page et l'application PC (aucun accès direct au système).
 const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("tocsinDesktop", {
+contextBridge.exposeInMainWorld("djanDesktop", {
   platform: process.platform,
   notify: (title, body, route, urgent) => ipcRenderer.send("notify", { title, body, route, urgent }),
   attention: () => ipcRenderer.send("attention"),

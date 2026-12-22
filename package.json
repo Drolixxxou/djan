@@ -1,7 +1,7 @@
 {
   "name": "djan",
   "productName": "Djan",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Djan — un appui, tes proches accourent. Application d'alerte familiale open source.",
   "author": "Naïl Bekdas",
@@ -62,7 +62,7 @@
       {
         "provider": "github",
         "owner": "Drolixxxou",
-        "repo": "tocsin"
+        "repo": "djan"
       }
     ]
   },

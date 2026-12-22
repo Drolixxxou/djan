@@ -170,7 +170,7 @@ export function AppProvider({ session, children }: { session: Session; children:
   // Temps réel : alertes, réponses, demandes d'adhésion, membres
   useEffect(() => {
     const channel = supabase
-      .channel(`tocsin-${userId}`)
+      .channel(`djan-${userId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "alerts" }, (payload) => {
         const a = (payload.new ?? {}) as Alert;
         if (!a.id) return;

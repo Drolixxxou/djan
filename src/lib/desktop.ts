@@ -12,9 +12,9 @@ export interface DesktopBridge {
 
 declare global {
   interface Window {
-    tocsinDesktop?: DesktopBridge;
+    djanDesktop?: DesktopBridge;
   }
 }
 
-export const desktop: DesktopBridge | undefined = typeof window !== "undefined" ? window.tocsinDesktop : undefined;
+export const desktop: DesktopBridge | undefined = typeof window !== "undefined" ? window.djanDesktop : undefined;
 export const isDesktop = () => !!desktop;
