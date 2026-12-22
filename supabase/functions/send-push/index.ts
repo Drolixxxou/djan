@@ -1,4 +1,4 @@
-// Tocsin — envoi des notifications push (Web Push / VAPID).
+// Djan — envoi des notifications push (Web Push / VAPID).
 // Appelée par la base de données (pg_net, en-tête x-internal-secret) à chaque
 // événement : nouvelle alerte, fin d'alerte, « j'arrive », demande d'adhésion…
 // Une personne connectée peut aussi s'envoyer une notification de test.
@@ -33,7 +33,7 @@ function loadConfig() {
         get("vapid_public"), get("vapid_private"), get("vapid_subject"), get("internal_secret"),
       ]);
       if (!pub || !priv || !secret) throw new Error("missing_config");
-      webpush.setVapidDetails(subject ?? "mailto:tocsin@users.noreply.github.com", pub, priv);
+      webpush.setVapidDetails(subject ?? "mailto:djan.contact@gmail.com", pub, priv);
       return { secret };
     })().catch((e) => {
       configPromise = null;
