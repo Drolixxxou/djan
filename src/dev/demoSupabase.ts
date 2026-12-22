@@ -224,6 +224,10 @@ export function createDemoClient(): SupabaseClient {
     }, 2500);
   }
 
+  // « ?demo&efface » : le compte n'existe plus sur le serveur ; « ?demo&panne » : le serveur ne répond pas.
+  const query = new URLSearchParams(window.location.search);
+  if (query.has("efface") || query.has("panne")) db.profiles = [];
+
   let onAuth: ((event: string, s: Session | null) => void) | null = null;
 
   const client = {
@@ -247,6 +251,7 @@ export function createDemoClient(): SupabaseClient {
         onAuth = cb;
         return { data: { subscription: { unsubscribe: () => { if (onAuth === cb) onAuth = null; } } } };
       },
+      getUser: async () => ({ data: { user: null }, error: query.has("efface") ? { code: "user_not_found" } : { code: "unexpected_failure" } }),
       signInWithOtp: async () => ({ data: {}, error: null }),
       verifyOtp: async () => { onAuth?.("SIGNED_IN", session); return { data: { session }, error: null }; },
       signOut: async () => { onAuth?.("SIGNED_OUT", null); return { error: null }; },

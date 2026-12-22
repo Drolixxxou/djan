@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ALERT_MAX_AGE_MS } from "../config";
+import { leaveIfAccountGone } from "./account";
 import * as api from "./api";
 import { emit } from "./live";
 import { refreshPushSubscription } from "./push";
@@ -97,6 +98,7 @@ export function AppProvider({ session, children }: { session: Session; children:
       const p = await api.fetchProfile(userId);
       setProfile(p);
       if (p) setNames((n) => ({ ...n, [userId]: p.display_name }));
+      else await leaveIfAccountGone();
     } catch (e) {
       toast(api.errorMessage(e), "error");
     } finally {
@@ -153,8 +155,11 @@ export function AppProvider({ session, children }: { session: Session; children:
 
   // Rafraîchit quand l'app revient au premier plan (au cas où un événement a été manqué)
   useEffect(() => {
+    const checkAccount = async () => {
+      try { if (!(await api.fetchProfile(userId))) await leaveIfAccountGone(); } catch { /* hors ligne */ }
+    };
     const onVisible = () => {
-      if (document.visibilityState === "visible") { refreshAlerts(); refreshGroups(); refreshAge(); }
+      if (document.visibilityState === "visible") { checkAccount(); refreshAlerts(); refreshGroups(); refreshAge(); }
     };
     document.addEventListener("visibilitychange", onVisible);
     const onOffline = () => setAlertsOk(false);
@@ -165,7 +170,7 @@ export function AppProvider({ session, children }: { session: Session; children:
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onVisible);
     };
-  }, [refreshAlerts, refreshGroups, refreshAge]);
+  }, [userId, refreshAlerts, refreshGroups, refreshAge]);
 
   // Temps réel : alertes, réponses, demandes d'adhésion, membres
   useEffect(() => {

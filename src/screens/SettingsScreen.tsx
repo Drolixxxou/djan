@@ -213,7 +213,10 @@ export function SettingsScreen() {
         <p className="muted small">
           Ta position n'est envoyée <strong>que pendant une alerte</strong>, aux membres du groupe alerté, et elle est
           effacée automatiquement au bout de 7 jours. La carte et les itinéraires passent par des services extérieurs
-          (OpenStreetMap, Google, Apple, Waze). {APP_NAME} est open source : tout le monde peut vérifier le code.
+          (OpenStreetMap, Google, Apple, Waze).
+        </p>
+        <p className="muted small">
+          Le code de {APP_NAME} est public : chacun peut vérifier ce que fait l'appli. Tes données, elles, restent privées.
         </p>
         <div className="legal-links">
           <a className="link" href="#/legal/confidentialite">Confidentialité</a>
@@ -242,7 +245,7 @@ export function SettingsScreen() {
       <button className="btn danger-outline spring" onClick={() => setDeleteOpen(true)}>
         <Icon name="trash" size={18} /> Supprimer mon compte
       </button>
-      <p className="muted small center-text" style={{ marginTop: 14 }}>{APP_NAME} v{APP_VERSION} · open source</p>
+      <p className="muted small center-text" style={{ marginTop: 14 }}>{APP_NAME} v{APP_VERSION}</p>
 
       <Confirm open={logoutOpen} title="Se déconnecter ?" confirmLabel="Se déconnecter" danger
         text={`Tu ne recevras plus les alertes sur cet appareil tant que tu ne te reconnectes pas.${isParentMadeAccount(email) ? " Pour revenir, il faudra un nouveau code de ton parent." : ""}`}
