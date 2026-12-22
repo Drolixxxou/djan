@@ -3,6 +3,8 @@ export interface DesktopBridge {
   platform: string;
   notify: (title: string, body: string, route: string, urgent: boolean) => void;
   attention: () => void;
+  /** Une alerte est en cours : l'app PC attend avant de se mettre à jour. */
+  setBusy?: (on: boolean) => void;
   getAutoLaunch: () => Promise<boolean>;
   setAutoLaunch: (on: boolean) => Promise<boolean>;
   onNavigate: (cb: (route: string) => void) => () => void;

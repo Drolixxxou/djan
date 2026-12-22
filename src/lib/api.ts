@@ -1,17 +1,30 @@
+import { CONSENT_VERSION } from "../config";
+import type { Signup } from "./signup";
 import { supabase } from "./supabase";
-import type { Alert, AlertResponse, Group, JoinRequest, Member, Profile, Role, TriggerMode } from "./types";
+import type { AgeStatus, Alert, AlertResponse, Child, Group, JoinRequest, Member, PendingConsent, Profile, Role, TriggerMode } from "./types";
 
 const ERRORS: Record<string, string> = {
   not_authenticated: "Tu dois être connecté.",
   invalid_code: "Ce code d'invitation n'existe pas.",
   already_member: "Tu fais déjà partie de ce groupe.",
-  rate_limited: "Trop de tentatives. Réessaie dans quelques minutes.",
+  rate_limited: "Trop de tentatives. Réessaie plus tard.",
   forbidden: "Tu n'as pas les droits pour faire ça.",
   already_decided: "Cette demande a déjà été traitée.",
   invalid_role: "Rôle invalide.",
   not_found: "Introuvable.",
   too_late: "Trop tard pour annuler : termine l'alerte à la place.",
+  active_alert: "Termine d'abord ton alerte en cours, puis réessaie.",
   too_many_groups: "Tu as atteint le nombre maximum de groupes.",
+  parent_required: "Il faut d'abord l'accord d'un parent.",
+  invalid_age: "Cet âge n'est pas valide.",
+  age_already_set: "Ton âge est déjà enregistré. S'il est faux, écris-nous (adresse dans les Mentions légales).",
+  parents_must_agree: "Coche la case si tes parents sont d'accord.",
+  invalid_email: "Adresse e-mail invalide.",
+  own_email: "Mets l'adresse de ton parent, pas la tienne.",
+  not_adult: "Seul un adulte peut donner cet accord.",
+  not_child: "L'âge doit être entre 1 et 14 ans.",
+  invalid_name: "Ce prénom n'est pas valide.",
+  invalid_child_code: "Code incorrect ou expiré. Demande un nouveau code à ton parent.",
   "Failed to fetch": "Pas de connexion internet.",
 };
 
@@ -35,6 +48,64 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
 
 export async function updateProfile(userId: string, patch: Partial<Pick<Profile, "display_name" | "trigger_mode">>) {
   check(await supabase.from("profiles").update(patch).eq("id", userId));
+}
+
+/** Supprime définitivement le compte et toutes ses données. */
+export async function deleteMyAccount() {
+  check(await supabase.rpc("delete_my_account"));
+}
+
+// ---------------- Âge et accord parental ----------------
+export async function fetchAgeStatus(): Promise<AgeStatus> {
+  return check(await supabase.rpc("age_status")) as AgeStatus;
+}
+
+export async function declareAge(age: number) {
+  check(await supabase.rpc("declare_age", { p_age: age }));
+}
+
+export async function requestParentConsent(email: string, name: string) {
+  check(await supabase.rpc("request_parent_consent", { p_email: email, p_name: name, p_parents_agree: true }));
+}
+
+/** Envoie les réponses données avant l'inscription (âge, puis e-mail du parent). */
+export async function applySignup(s: Signup) {
+  // Compte existant : l'âge déjà enregistré reste le bon.
+  if ((await fetchAgeStatus()).status === "unknown") await declareAge(s.age);
+  if (s.parentEmail && (await fetchAgeStatus()).status === "none") await requestParentConsent(s.parentEmail, s.name ?? "");
+}
+
+export async function fetchPendingConsents(): Promise<PendingConsent[]> {
+  return check(await supabase.rpc("pending_consents")) as PendingConsent[];
+}
+
+export async function decideConsent(id: string, approve: boolean) {
+  check(await supabase.rpc("decide_consent", { p_id: id, p_approve: approve, p_version: CONSENT_VERSION }));
+}
+
+export async function fetchMyChildren(): Promise<Child[]> {
+  return check(await supabase.rpc("my_children")) as Child[];
+}
+
+export async function addChild(name: string, age: number): Promise<string> {
+  return check(await supabase.rpc("add_child", { p_name: name, p_age: age, p_version: CONSENT_VERSION }));
+}
+
+export async function newChildCode(childId: string): Promise<string> {
+  return check(await supabase.rpc("new_child_code", { p_child: childId }));
+}
+
+export async function deleteChild(childId: string) {
+  check(await supabase.rpc("delete_child", { p_child: childId }));
+}
+
+/** Connexion d'un enfant avec le code donné par son parent. */
+export async function loginWithChildCode(code: string) {
+  const { data, error } = await supabase.functions.invoke("child-login", { body: { code } });
+  if (error) throw new Error("Connexion impossible pour le moment. Réessaie plus tard.");
+  if (data.error) throw new Error(data.error);
+  const { error: authError } = await supabase.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
+  if (authError) throw authError;
 }
 
 // ---------------- Groupes ----------------

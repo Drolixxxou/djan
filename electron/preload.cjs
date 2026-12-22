@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld("tocsinDesktop", {
   platform: process.platform,
   notify: (title, body, route, urgent) => ipcRenderer.send("notify", { title, body, route, urgent }),
   attention: () => ipcRenderer.send("attention"),
+  setBusy: (on) => ipcRenderer.send("busy", !!on),
   getAutoLaunch: () => ipcRenderer.invoke("autolaunch:get"),
   setAutoLaunch: (on) => ipcRenderer.invoke("autolaunch:set", !!on),
   onNavigate: (cb) => {

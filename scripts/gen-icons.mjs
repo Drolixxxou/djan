@@ -1,57 +1,53 @@
 // Génère toutes les icônes (PWA, iPhone, app PC, barre des tâches) à partir
-// du dessin vectoriel de la cloche. Lancer : npm run icons
+// du logo : un quartier vu d'en haut et un point de localisation.
+// Lancer : npm run icons
 import { mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-const bell = (color = "#FFFFFF", mark = "#E11D3A") => `
-  <g fill="none" stroke="${color}" stroke-linecap="round">
-    <path d="M22 34c-6 8-8 17-7 27" stroke-width="6"/>
-    <path d="M10 26C2 37-1 50 1 64" stroke-width="5" opacity="0.55"/>
-    <path d="M98 34c6 8 8 17 7 27" stroke-width="6"/>
-    <path d="M110 26c8 11 11 24 9 38" stroke-width="5" opacity="0.55"/>
-  </g>
-  <circle cx="60" cy="16" r="7" fill="none" stroke="${color}" stroke-width="5"/>
-  <path d="M60 21c-17 0-28 13-28 30v15c0 6-3 11-8 15-3 2-1 7 3 7h66c4 0 6-5 3-7-5-4-8-9-8-15V51c0-17-11-30-28-30z" fill="${color}"/>
-  <circle cx="60" cy="97" r="9" fill="${color}"/>
-  ${mark ? `<rect x="55" y="38" width="10" height="27" rx="5" fill="${mark}"/><circle cx="60" cy="74" r="5.5" fill="${mark}"/>` : ""}
-`;
+const ORANGE = "#ff6a00";
+const BORD = "#00190c";
 
-const bg = `
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FF5A6B"/><stop offset="1" stop-color="#C8102E"/>
-    </linearGradient>
-    <radialGradient id="shine" cx="0.3" cy="0.2" r="0.8">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </radialGradient>
-  </defs>`;
+const rue = (x1, y1, x2, y2, l) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="${l}"/>`;
+const rues = `<g transform="rotate(-24 256 380)">${[[76, 24], [256, 42], [436, 24]].map(([x, l]) => rue(x, -300, x, 800, l)).join("")}${
+  [[40, 24], [210, 24], [380, 42], [550, 24]].map(([y, l]) => rue(-300, y, 800, y, l)).join("")}</g>`;
 
-// Icône arrondie (scale = taille de la cloche dans le carré)
-const icon = ({ radius = 112, scale = 0.62 } = {}) => {
-  const s = (512 * scale) / 120;
-  const off = (512 - 120 * s) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${bg}
-    <rect width="512" height="512" rx="${radius}" fill="url(#g)"/>
-    <rect width="512" height="512" rx="${radius}" fill="url(#shine)"/>
-    <g transform="translate(${off} ${off + 6}) scale(${s})">${bell()}</g></svg>`;
-};
+const point = (x, y, taille) => `<g transform="translate(${x} ${y}) scale(${taille})">
+  <path d="M0 0C-14 -30 -46 -56 -46 -92A46 46 0 0 1 46 -92C46 -56 14 -30 0 0z" fill="${ORANGE}" stroke="#000" stroke-width="11" stroke-linejoin="round"/>
+  <circle cy="-92" r="18" fill="#000"/></g>`;
 
-const badge = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 120 120">${bell("#FFFFFF", "")}</svg>`;
+const degrade = `<defs><radialGradient id="g" cx="50%" cy="50%" r="72%">
+  <stop offset="0" stop-color="#00843f"/><stop offset=".5" stop-color="#004a24"/><stop offset="1" stop-color="#000a05"/></radialGradient></defs>`;
+
+// Le bord sombre arrête les rues avant le bord : l'icône reste d'un seul bloc sur fond blanc.
+const bord = `<path fill="${BORD}" fill-rule="evenodd" d="M0 0H512V512H0zM119 30A89 89 0 0 0 30 119V393A89 89 0 0 0 119 482H393A89 89 0 0 0 482 393V119A89 89 0 0 0 393 30z"/>`;
+
+const svg = (dessin, rayon) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${degrade}
+  <clipPath id="c"><rect width="512" height="512" rx="${rayon}"/></clipPath>
+  <g clip-path="url(#c)"><rect width="512" height="512" fill="url(#g)"/>${dessin}</g></svg>`;
+
+const icone = (rayon) => svg(rues + bord + point(256, 380, 2.1), rayon);
+// Android découpe l'icône en rond : tout l'important tient dans le centre.
+const decoupable = svg(rues + point(256, 380, 1.75), 0);
+// Près de l'horloge (16 px) : presque que le point, sinon c'est illisible.
+const horloge = svg(point(256, 478, 3.05), 118);
+// Notifications Android : une seule couleur, le blanc.
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <path fill="#fff" fill-rule="evenodd" d="M48 90C40 72 20 58 20 36A28 28 0 0 1 76 36C76 58 56 72 48 90zM48 25A11 11 0 1 0 48 47A11 11 0 1 0 48 25z"/></svg>`;
 
 mkdirSync("public/icons", { recursive: true });
 mkdirSync("build", { recursive: true });
 mkdirSync("electron/assets", { recursive: true });
 
-const png = (svg, size, out) => sharp(Buffer.from(svg)).resize(size, size).png().toFile(out);
+const png = (dessin, taille, sortie) => sharp(Buffer.from(dessin), { density: 144 }).resize(taille, taille).png().toFile(sortie);
 
-await png(icon(), 192, "public/icons/icon-192.png");
-await png(icon(), 512, "public/icons/icon-512.png");
-await png(icon({ radius: 0, scale: 0.5 }), 512, "public/icons/maskable-512.png");
-await png(icon({ radius: 0, scale: 0.58 }), 180, "public/icons/apple-touch-icon.png");
+await png(icone(118), 192, "public/icons/icon-192.png");
+await png(icone(118), 512, "public/icons/icon-512.png");
+await png(decoupable, 512, "public/icons/maskable-512.png");
+await png(icone(0), 180, "public/icons/apple-touch-icon.png");
 await png(badge, 96, "public/icons/badge-96.png");
-await png(icon(), 512, "build/icon.png");
-await png(icon({ radius: 120, scale: 0.7 }), 64, "electron/assets/tray.png");
-await png(icon(), 256, "electron/assets/icon.png");
-writeFileSync("public/favicon.svg", icon().replace('width="512" height="512" ', ""));
+await png(icone(118), 512, "build/icon.png");
+await png(horloge, 64, "electron/assets/tray.png");
+await png(icone(118), 256, "electron/assets/icon.png");
+writeFileSync("public/favicon.svg", icone(118).replace('width="512" height="512">', ">"));
 
 console.log("Icônes générées.");

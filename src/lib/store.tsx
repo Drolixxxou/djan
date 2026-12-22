@@ -4,8 +4,9 @@ import { ALERT_MAX_AGE_MS } from "../config";
 import * as api from "./api";
 import { emit } from "./live";
 import { refreshPushSubscription } from "./push";
+import { takeSignup } from "./signup";
 import { supabase } from "./supabase";
-import type { Alert, AlertResponse, Group, Profile } from "./types";
+import type { AgeStatus, Alert, AlertResponse, Group, PendingConsent, Profile } from "./types";
 
 export interface Toast {
   id: number;
@@ -19,10 +20,18 @@ interface AppState {
   email: string;
   profile: Profile | null;
   profileLoaded: boolean;
+  /** null : pas encore connu, ou serveur injoignable (on ne bloque alors rien). */
+  age: AgeStatus | null;
+  ageLoaded: boolean;
+  /** Enfants qui attendent mon accord. */
+  consents: PendingConsent[];
+  refreshAge: () => Promise<void>;
   groups: Group[];
   groupsLoaded: boolean;
   pendingCounts: Record<string, number>;
   activeAlerts: Alert[];
+  /** null : pas encore vérifié ; false : la dernière vérification a échoué. */
+  alertsOk: boolean | null;
   names: Record<string, string>;
   selectedGroupId: string | null;
   setSelectedGroupId: (id: string) => void;
@@ -51,10 +60,14 @@ export function AppProvider({ session, children }: { session: Session; children:
   const userId = session.user.id;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [age, setAge] = useState<AgeStatus | null>(null);
+  const [ageLoaded, setAgeLoaded] = useState(false);
+  const [consents, setConsents] = useState<PendingConsent[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [groupsLoaded, setGroupsLoaded] = useState(false);
   const [pendingCounts, setPendingCounts] = useState<Record<string, number>>({});
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [alertsOk, setAlertsOk] = useState<boolean | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [incoming, setIncoming] = useState<Alert | null>(null);
@@ -91,6 +104,22 @@ export function AppProvider({ session, children }: { session: Session; children:
     }
   }, [userId, toast]);
 
+  const refreshAge = useCallback(async () => {
+    const signup = takeSignup();
+    try {
+      if (signup) {
+        try { await api.applySignup(signup); } catch (e) { toast(api.errorMessage(e), "error"); }
+        await refreshProfile();
+      }
+      const a = await api.fetchAgeStatus();
+      const c = await api.fetchPendingConsents();
+      setAge(a);
+      setConsents(c);
+    } catch { /* hors ligne ou serveur pas à jour : ne jamais bloquer l'alerte pour ça */ } finally {
+      setAgeLoaded(true);
+    }
+  }, [refreshProfile, toast]);
+
   const refreshGroups = useCallback(async () => {
     try {
       const g = await api.fetchGroups(userId);
@@ -109,29 +138,34 @@ export function AppProvider({ session, children }: { session: Session; children:
       const since = new Date(Date.now() - ALERT_MAX_AGE_MS).toISOString();
       const a = await api.fetchActiveAlerts(since);
       setAlerts(a);
+      setAlertsOk(true);
       ensureNames(a.map((x) => x.sender_id));
-    } catch { /* hors ligne : on garde l'état précédent */ }
+    } catch { setAlertsOk(false); /* hors ligne : on garde les alertes déjà connues */ }
   }, [ensureNames]);
 
   useEffect(() => {
     refreshProfile();
+    refreshAge();
     refreshGroups();
     refreshAlerts();
     refreshPushSubscription();
-  }, [refreshProfile, refreshGroups, refreshAlerts]);
+  }, [refreshProfile, refreshAge, refreshGroups, refreshAlerts]);
 
   // Rafraîchit quand l'app revient au premier plan (au cas où un événement a été manqué)
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible") { refreshAlerts(); refreshGroups(); }
+      if (document.visibilityState === "visible") { refreshAlerts(); refreshGroups(); refreshAge(); }
     };
     document.addEventListener("visibilitychange", onVisible);
+    const onOffline = () => setAlertsOk(false);
     window.addEventListener("online", onVisible);
+    window.addEventListener("offline", onOffline);
     return () => {
+      window.removeEventListener("offline", onOffline);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onVisible);
     };
-  }, [refreshAlerts, refreshGroups]);
+  }, [refreshAlerts, refreshGroups, refreshAge]);
 
   // Temps réel : alertes, réponses, demandes d'adhésion, membres
   useEffect(() => {
@@ -184,10 +218,15 @@ export function AppProvider({ session, children }: { session: Session; children:
     email: session.user.email ?? "",
     profile,
     profileLoaded,
+    age,
+    ageLoaded,
+    consents,
+    refreshAge,
     groups,
     groupsLoaded,
     pendingCounts,
     activeAlerts,
+    alertsOk,
     names,
     selectedGroupId: groups.some((g) => g.id === selectedGroupId) ? selectedGroupId : groups[0]?.id ?? null,
     setSelectedGroupId,

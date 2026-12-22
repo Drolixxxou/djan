@@ -15,7 +15,7 @@ interface Props {
 }
 
 /** Le gros bouton d'alerte, qui obéit au geste choisi dans les réglages. */
-export function TriggerButton({ mode, onTrigger, disabled, label = "ALERTE", sublabel, compact }: Props) {
+export function TriggerButton({ mode, onTrigger, disabled, label = "Alerte", sublabel, compact }: Props) {
   if (mode === "slide") {
     return <SlideTrigger onTrigger={onTrigger} disabled={disabled} label={label} sublabel={sublabel} compact={compact} />;
   }
@@ -88,18 +88,16 @@ function PressTrigger({ mode, onTrigger, disabled, label, sublabel, compact }: P
       onPointerLeave={mode === "long_press" ? cancel : undefined}
       onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!disabled) fire(); } }}
-      aria-label={`${label} — ${sublabel ?? ""}`}
+      aria-label={sublabel ? `${label}, ${sublabel}` : label}
     >
-      <span className="trigger-halo" />
-      <span className="trigger-halo two" />
       {mode === "long_press" && (
         <svg className="trigger-progress" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="47" pathLength="100" />
         </svg>
       )}
       <span className="trigger-face">
-        <AlertSymbol size={compact ? 64 : 92} ringing={false} />
-        <span className="trigger-label">{armed ? "ENCORE !" : label}</span>
+        <AlertSymbol size={compact ? 62 : 108} ringing={false} />
+        <span className="trigger-label">{armed ? "Encore !" : label}</span>
         {sublabel && <span className="trigger-sub">{sublabel}</span>}
       </span>
     </button>
@@ -140,7 +138,7 @@ function SlideTrigger({ onTrigger, disabled, label, sublabel, compact }: Omit<Pr
 
   return (
     <div className={`slide-track ${compact ? "compact" : ""} ${disabled ? "disabled" : ""}`} ref={track}
-      aria-label={`${label} — ${sublabel ?? ""}`}>
+      aria-label={sublabel ? `${label}, ${sublabel}` : label}>
       <div className="slide-fill" style={{ width: `calc(${x}px + var(--thumb))` }} />
       <span className="slide-text" style={{ opacity: 1 - pct * 1.4 }}>
         <strong>{label}</strong>

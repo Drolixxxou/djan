@@ -8,7 +8,12 @@ export type Route =
   | { name: "group"; id: string }
   | { name: "history" }
   | { name: "settings" }
-  | { name: "alert"; id: string };
+  | { name: "age" }
+  | { name: "children" }
+  | { name: "alert"; id: string }
+  | { name: "legal"; section: LegalSection };
+
+export type LegalSection = "mentions" | "confidentialite" | "conditions";
 
 export function parseRoute(hash: string): Route {
   const path = hash.startsWith("#/") ? hash.slice(1) : "/";
@@ -20,8 +25,14 @@ export function parseRoute(hash: string): Route {
       return { name: "history" };
     case "settings":
       return { name: "settings" };
+    case "age":
+      return { name: "age" };
+    case "enfants":
+      return { name: "children" };
     case "alert":
       return parts[1] ? { name: "alert", id: parts[1] } : { name: "home" };
+    case "legal":
+      return { name: "legal", section: parts[1] === "mentions" || parts[1] === "conditions" ? parts[1] : "confidentialite" };
     default:
       return { name: "home" };
   }

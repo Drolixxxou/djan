@@ -1,35 +1,49 @@
-# Crée l'installateur Windows et le publie dans les Releases quand on pousse
-# un tag de version (ex. : git tag v0.1.0 && git push --tags).
+# Publie l'application PC à chaque push sur main dont la version (package.json)
+# est nouvelle. Les PC déjà installés lisent latest.yml et se mettent à jour seuls.
 name: Application PC (Windows)
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: application-pc
+  cancel-in-progress: false
+
 jobs:
   windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     env:
+      GH_TOKEN: ${{ github.token }}
       VITE_DOWNLOAD_URL: ${{ github.server_url }}/${{ github.repository }}/releases/latest
     steps:
       - uses: actions/checkout@v4
+      - id: version
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
+        if: steps.version.outputs.new == 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run desktop:build
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
-        with:
-          name: Tocsin ${{ github.ref_name }}
-          files: release/Tocsin-Setup-*.exe
-          body: |
-            ## Installer Tocsin sur PC (Windows)
-            1. Télécharge **Tocsin-Setup-….exe** ci-dessous.
-            2. Ouvre-le. Si Windows affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires** puis **Exécuter quand même** (l'application n'est pas encore signée).
-            3. Connecte-toi avec ton e-mail. Tocsin se lance avec Windows et reste près de l'horloge pour ne rater aucune alerte.
+      - if: steps.version.outputs.new == 'true'
+        run: npm ci && npm run desktop:build
+      - if: steps.version.outputs.new == 'true'
+        run: |
+          cat > notes.md <<'FIN'
+          ## Installer Djan sur PC (Windows)
+          1. Télécharge **Djan-Setup-….exe** ci-dessous.
+          2. Ouvre-le. Si Windows affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires** puis **Exécuter quand même** (l'application n'est pas encore signée).
+          3. Connecte-toi avec ton e-mail. Djan se lance avec Windows, reste près de l'horloge et se met à jour tout seul.
+          FIN
+          gh release create "${{ steps.version.outputs.tag }}" release/Djan-Setup-*.exe release/Djan-Setup-*.exe.blockmap release/latest.yml \
+            --target "$GITHUB_SHA" --title "Djan ${{ steps.version.outputs.tag }}" --notes-file notes.md --latest

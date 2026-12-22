@@ -9,6 +9,30 @@ export interface Profile {
   world_enabled: boolean;
 }
 
+/** « ok » : aucun accord à attendre. « blocked » : l'appli reste fermée en attendant le parent. */
+export interface AgeStatus {
+  age: number | null;
+  status: "unknown" | "ok" | "none" | "pending" | "refused";
+  blocked: boolean;
+  parent_email: string | null;
+}
+
+export interface PendingConsent {
+  id: string;
+  child_name: string;
+  child_email: string;
+  child_age: number;
+  created_at: string;
+}
+
+export interface Child {
+  child_id: string;
+  name: string;
+  age: number;
+  since: string;
+  can_manage: boolean;
+}
+
 export interface Group {
   id: string;
   name: string;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Header } from "../components/Header";
 import { Icon } from "../components/Icon";
-import { Avatar, Empty, hashTone, Spinner } from "../components/ui";
+import { Avatar, Empty, Spinner } from "../components/ui";
 import * as api from "../lib/api";
 import { displayName, formatDateTime } from "../lib/format";
 import { on } from "../lib/live";
@@ -40,7 +40,7 @@ export function HistoryScreen() {
             const who = a.sender_id === userId ? "Toi" : displayName(names[a.sender_id]);
             return (
               <button key={a.id} className="history-item spring" onClick={() => navigate(`/alert/${a.id}`)}>
-                <Avatar name={who} size={40} tone={hashTone(a.sender_id)} />
+                <Avatar name={who} size={40} />
                 <span className="grow">
                   <strong>{who}</strong>
                   <span className="muted small">

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertSymbol } from "../components/AlertSymbol";
 import { Icon } from "../components/Icon";
 import { MapView } from "../components/MapView";
-import { Avatar, copyText, EmergencyNumbers, hashTone, HoldButton, Spinner } from "../components/ui";
+import { Avatar, copyText, EmergencyNumbers, HoldButton, Spinner } from "../components/ui";
 import * as api from "../lib/api";
-import { CANCEL_SECONDS } from "../config";
+import { APP_NAME, CANCEL_SECONDS } from "../config";
 import { displayName, formatDateTime, timeAgo } from "../lib/format";
 import { distanceMeters, formatDistance, routeLinks, watchPosition, type Position } from "../lib/geo";
 import { on, sentAtLocal } from "../lib/live";
 import { navigate } from "../lib/router";
+import { useScene } from "../lib/scene";
 import { isSirenPlaying, stopSiren } from "../lib/siren";
 import { useApp } from "../lib/store";
 import type { Alert, AlertResponse } from "../lib/types";
@@ -77,6 +77,7 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
 
   const remaining = Math.max(0, CANCEL_SECONDS - (now - start) / 1000);
   const inCountdown = alert.status === "active" && remaining > 0;
+  useScene(alert.status !== "active" ? "calme" : inCountdown ? "annuler" : "alerte");
 
   const cancel = async () => {
     setBusy(true);
@@ -111,7 +112,7 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
             ? "Tes proches ont reçu « fausse alerte, tout va bien »."
             : "Tes proches ont été prévenus que tout est terminé."}
         </p>
-        <p className="muted small center-text">{formatDateTime(alert.created_at)} · {group?.name}</p>
+        <p className="muted small center-text">{formatDateTime(alert.created_at)}, {group?.name}</p>
         <button className="btn primary big spring" onClick={() => navigate("/")}>Retour à l'accueil</button>
       </div>
     );
@@ -121,10 +122,14 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
     const pct = remaining / CANCEL_SECONDS;
     return (
       <div className="screen alert-screen countdown">
-        <div className="pill red-pill"><span className="live-dot" /> Alerte envoyée</div>
-        <h1>Tes proches sont prévenus</h1>
-        <p className="muted center-text">L'alerte est déjà partie vers <strong>{group?.name ?? "ton groupe"}</strong>. Tu peux encore l'annuler.</p>
-        <div className="ring">
+        <div className="cd-text">
+          <h1>Tes proches sont prévenus</h1>
+          <p>
+            L'alerte est partie vers <strong>{group?.name ?? "ton groupe"}</strong>. Sans annulation, elle reste active et ta
+            position est partagée en direct.
+          </p>
+        </div>
+        <div className="ring" role="timer" aria-label={`${Math.ceil(remaining)} secondes pour annuler`}>
           <svg viewBox="0 0 200 200">
             <circle cx="100" cy="100" r="88" className="ring-bg" />
             <circle cx="100" cy="100" r="88" className="ring-fg" pathLength="100"
@@ -132,9 +137,8 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
           </svg>
           <span className="ring-num">{Math.ceil(remaining)}</span>
         </div>
-        <p className="muted small center-text">Sans annulation, l'alerte reste active et ta position est partagée en direct.</p>
         <button className="btn cancel-btn big spring" disabled={busy} onClick={cancel}>
-          <Icon name="x" size={22} stroke={3} /> ANNULER L'ALERTE
+          Annuler l'alerte
         </button>
       </div>
     );
@@ -146,12 +150,9 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
 
   return (
     <div className="screen alert-screen active-mine">
-      <div className="hero-alert">
-        <AlertSymbol size={64} />
-        <div>
-          <div className="ha-title">ALERTE ACTIVE</div>
-          <div className="ha-sub">{group?.name} · {timeAgo(alert.created_at, now)}</div>
-        </div>
+      <div className="alert-head">
+        <small>{group?.name}, {timeAgo(alert.created_at, now)}</small>
+        <h1>Ton alerte est active</h1>
       </div>
 
       <div className="card status-card">
@@ -162,7 +163,7 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
               <>
                 <strong>Position partagée en direct</strong>
                 <p className="muted small">
-                  Précision {Math.round(alert.accuracy ?? 0)} m · mise à jour {timeAgo(alert.position_at, now)}
+                  Précision {Math.round(alert.accuracy ?? 0)} m, mise à jour {timeAgo(alert.position_at, now)}
                   {posAge != null && posAge > 60 && " — garde l'appli ouverte"}
                 </p>
               </>
@@ -174,7 +175,7 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
             )}
           </div>
         </div>
-        <p className="hint">Garde Tocsin ouvert à l'écran : ta position continue d'être envoyée.</p>
+        <p className="hint">Garde {APP_NAME} ouvert à l'écran : ta position continue d'être envoyée.</p>
       </div>
 
       <div className="card">
@@ -182,14 +183,14 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
         {coming.length === 0 && seen.length === 0 && <p className="muted small">Personne n'a encore répondu…</p>}
         {coming.map((r) => (
           <div key={r.user_id} className="person">
-            <Avatar name={displayName(names[r.user_id])} size={36} tone={hashTone(r.user_id)} />
+            <Avatar name={displayName(names[r.user_id])} size={36} />
             <span className="grow">{displayName(names[r.user_id])}</span>
             <span className="tag green"><Icon name="navigation" size={14} /> arrive</span>
           </div>
         ))}
         {seen.map((r) => (
           <div key={r.user_id} className="person">
-            <Avatar name={displayName(names[r.user_id])} size={36} tone={hashTone(r.user_id)} />
+            <Avatar name={displayName(names[r.user_id])} size={36} />
             <span className="grow">{displayName(names[r.user_id])}</span>
             <span className="tag"><Icon name="eye" size={14} /> a vu</span>
           </div>
@@ -200,6 +201,7 @@ function SenderView({ alert, responses }: { alert: Alert; responses: AlertRespon
       <EmergencyNumbers />
 
       <HoldButton className="end-btn" ms={2000} onDone={end}>Maintiens pour terminer l'alerte</HoldButton>
+      <button className="btn outline spring" onClick={() => navigate("/")}>Retour à l'accueil</button>
     </div>
   );
 }
@@ -217,6 +219,7 @@ function ResponderView({ alert, responses }: { alert: Alert; responses: AlertRes
   const group = groups.find((g) => g.id === alert.group_id);
   const myResponse = responses.find((r) => r.user_id === userId);
   const active = alert.status === "active";
+  useScene(active ? "alerte" : "calme");
 
   useEffect(() => {
     const t = window.setInterval(() => { setNow(Date.now()); setSiren(isSirenPlaying()); }, 1000);
@@ -249,97 +252,97 @@ function ResponderView({ alert, responses }: { alert: Alert; responses: AlertRes
   };
 
   const hasPos = alert.lat != null && alert.lng != null;
+  const showMap = active || hasPos;
   const links = hasPos ? routeLinks(alert.lat!, alert.lng!) : null;
   const dist = hasPos && me ? distanceMeters(me, { lat: alert.lat!, lng: alert.lng! }) : null;
   const posAge = alert.position_at ? (now - new Date(alert.position_at).getTime()) / 1000 : null;
+  const lost = active && posAge != null && posAge > 60;
   const comingList = responses.filter((r) => r.status === "coming" && r.user_id !== userId);
 
   const copy = async () => {
     if (!hasPos || !links) return;
-    const ok = await copyText(`Position de ${name} (Tocsin) : ${alert.lat!.toFixed(6)}, ${alert.lng!.toFixed(6)}\n${links.plain}`);
+    const ok = await copyText(`Position de ${name} (${APP_NAME}) : ${alert.lat!.toFixed(6)}, ${alert.lng!.toFixed(6)}\n${links.plain}`);
     toast(ok ? "Position copiée." : "Impossible de copier.", ok ? "success" : "error");
     if (active) coming();
   };
 
   return (
-    <div className={`screen alert-screen responder ${active ? "" : "over"}`}>
-      <div className={`hero-alert big ${active ? "pulse" : ""}`}>
-        <AlertSymbol size={72} ringing={active} />
-        <div>
-          <div className="ha-title">ALERTE</div>
-          <div className="ha-name">Secourez {name}</div>
-          <div className="ha-sub">{group?.name} · {timeAgo(alert.created_at, now)}</div>
-        </div>
+    <div className={`screen alert-screen ${showMap ? "with-map" : ""}`}>
+      <div className="alert-head">
+        <small>Alerte {group?.name}, {timeAgo(alert.created_at, now)}</small>
+        <h1>{active ? `${name} a besoin d'aide` : alert.status === "cancelled" ? "Fausse alerte" : "Alerte terminée"}</h1>
       </div>
 
-      {!active && (
-        <div className="card calm-card">
-          <Icon name="check" />
-          <span>
-            {alert.status === "cancelled"
-              ? `Fausse alerte : ${name} a annulé. Tout va bien.`
-              : `${name} a terminé l'alerte.`}
-          </span>
-        </div>
-      )}
-
-      {siren && (
-        <button className="btn ghost spring" onClick={() => { stopSiren(); setSiren(false); }}>
-          <Icon name="volumeOff" size={18} /> Couper la sirène
-        </button>
-      )}
-
-      <MapView target={hasPos ? { lat: alert.lat!, lng: alert.lng!, accuracy: alert.accuracy } : null}
-        me={me} label={name} />
-
-      <div className="pos-line">
-        {hasPos ? (
-          <>
-            {dist != null && <strong>À {formatDistance(dist)}</strong>}
-            <span className={posAge != null && posAge > 60 ? "warn" : "muted"}>
-              {posAge != null && posAge > 60 ? "Signal perdu · dernière position " : "Mise à jour "}
-              {timeAgo(alert.position_at, now)} · ±{Math.round(alert.accuracy ?? 0)} m
-            </span>
-            {alert.battery != null && <span className="muted"><Icon name="battery" size={14} /> {alert.battery} %</span>}
-          </>
-        ) : (
-          <span className="muted">En attente de la position de {name}…</span>
-        )}
-      </div>
-
-      {active && (
-        <>
-          <div className="route-grid">
-            <a className={`route spring ${links ? "" : "disabled"}`} href={links?.google} target="_blank" rel="noreferrer" onClick={coming}>
-              <span className="route-logo g">G</span>Google Maps
-            </a>
-            <a className={`route spring ${links ? "" : "disabled"}`} href={links?.apple} target="_blank" rel="noreferrer" onClick={coming}>
-              <span className="route-logo a"><Icon name="pin" size={14} /></span>Apple Plans
-            </a>
-            <a className={`route spring ${links ? "" : "disabled"}`} href={links?.waze} target="_blank" rel="noreferrer" onClick={coming}>
-              <span className="route-logo w">W</span>Waze
-            </a>
-            <button className="route spring" disabled={!links} onClick={copy}>
-              <Icon name="copy" size={18} />Copier
-            </button>
+      {showMap && (
+        <div className="alert-map">
+          <MapView target={hasPos ? { lat: alert.lat!, lng: alert.lng!, accuracy: alert.accuracy } : null} me={me} label={name} />
+          <div className="pos-line">
+            {hasPos ? (
+              <>
+                {dist != null && <strong>À {formatDistance(dist)}</strong>}
+                <span className={lost ? "warn" : ""}>
+                  {lost ? "Signal perdu, dernière position " : active ? "Mise à jour " : "Dernière position "}
+                  {timeAgo(alert.position_at, now)}, à {Math.round(alert.accuracy ?? 0)} m près
+                </span>
+                {alert.battery != null && <span><Icon name="battery" size={16} /> {alert.battery} %</span>}
+              </>
+            ) : <span>En attente de la position de {name}…</span>}
           </div>
-
-          <button className={`btn big spring ${myResponse?.status === "coming" ? "success-soft" : "success"}`} onClick={coming}>
-            <Icon name="navigation" size={20} />
-            {myResponse?.status === "coming" ? "Tu as indiqué que tu arrives" : "J'y vais"}
-          </button>
-
-          {comingList.length > 0 && (
-            <p className="muted small center-text">
-              🏃 {comingList.map((r) => displayName(names[r.user_id])).join(", ")} {comingList.length > 1 ? "arrivent" : "arrive"} aussi
-            </p>
-          )}
-        </>
+        </div>
       )}
 
-      <h3 className="section-title">Appeler les secours</h3>
-      <EmergencyNumbers />
-      <button className="btn ghost spring" onClick={() => { stopSiren(); navigate("/"); }}>Retour à l'accueil</button>
+      <div className="alert-act">
+        {!active && (
+          <div className="card calm-card">
+            <Icon name="check" />
+            <span>
+              {alert.status === "cancelled" ? `${name} a annulé. Tout va bien.` : `${name} a terminé l'alerte.`}
+              {!hasPos && " Aucune position : jamais reçue, ou effacée après 7 jours."}
+            </span>
+          </div>
+        )}
+
+        {active && (
+          <>
+            <button className={`btn big spring ${myResponse?.status === "coming" ? "success-soft" : "success"}`} onClick={coming}>
+              {myResponse?.status === "coming" ? "Tu as indiqué que tu arrives" : "J'y vais"}
+            </button>
+            {siren && (
+              <button className="btn outline spring" onClick={() => { stopSiren(); setSiren(false); }}>
+                <Icon name="volumeOff" size={20} /> Couper la sirène
+              </button>
+            )}
+            {comingList.length > 0 && (
+              <p>
+                <strong>{comingList.map((r) => displayName(names[r.user_id])).join(", ")}</strong> {comingList.length > 1 ? "arrivent" : "arrive"} aussi.
+              </p>
+            )}
+            <p className="safety"><strong>Appelle les secours et ne te mets pas en danger.</strong> N'y va que si c'est sans risque pour toi.</p>
+          </>
+        )}
+        <EmergencyNumbers />
+
+        {active && (
+          <>
+            <h3 className="section-title">Ouvrir l'itinéraire</h3>
+            <div className="route-grid">
+              <a className={`route spring ${links ? "" : "disabled"}`} href={links?.google} target="_blank" rel="noreferrer" onClick={coming}>
+                <span className="route-logo">G</span>Google Maps
+              </a>
+              <a className={`route spring ${links ? "" : "disabled"}`} href={links?.apple} target="_blank" rel="noreferrer" onClick={coming}>
+                <span className="route-logo"><Icon name="pin" size={18} /></span>Apple Plans
+              </a>
+              <a className={`route spring ${links ? "" : "disabled"}`} href={links?.waze} target="_blank" rel="noreferrer" onClick={coming}>
+                <span className="route-logo">W</span>Waze
+              </a>
+              <button className="route spring" disabled={!links} onClick={copy}>
+                <span className="route-logo"><Icon name="copy" size={17} /></span>Copier
+              </button>
+            </div>
+          </>
+        )}
+        <button className="btn outline spring" onClick={() => { stopSiren(); navigate("/"); }}>Retour à l'accueil</button>
+      </div>
     </div>
   );
 }

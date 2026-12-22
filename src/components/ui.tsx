@@ -1,22 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { emergency } from "../lib/emergency";
 import { initials } from "../lib/format";
 import { useApp } from "../lib/store";
 import { Icon, type IconName } from "./Icon";
 
-export function Avatar({ name, size = 40, tone = 0 }: { name: string; size?: number; tone?: number }) {
-  const hues = [350, 215, 160, 35, 270, 190];
-  const h = hues[Math.abs(tone) % hues.length];
+export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   return (
-    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.4, background: `hsl(${h} 70% 55% / .18)`, color: `hsl(${h} 90% 75%)` }}>
+    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.42 }}>
       {initials(name)}
     </span>
   );
-}
-
-export function hashTone(id: string) {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return h;
 }
 
 /** Fenêtre qui monte du bas de l'écran (centrée sur PC). */
@@ -100,35 +93,34 @@ export function HoldButton({ ms = 2000, onDone, children, className = "" }: { ms
 }
 
 export function EmergencyNumbers() {
-  const nums = [
-    { n: "17", l: "Police" },
-    { n: "18", l: "Pompiers" },
-    { n: "15", l: "SAMU" },
-    { n: "112", l: "Urgence UE" },
-  ];
+  const { code, name, nums } = emergency();
   return (
-    <div className="sos-grid">
-      {nums.map((x) => (
-        <a key={x.n} className="sos spring" href={`tel:${x.n}`}>
-          <strong>{x.n}</strong>
-          <span>{x.l}</span>
-        </a>
-      ))}
+    <div>
+      <div className="sos-grid">
+        {nums.map((x) => (
+          <a key={x.n} className="sos spring" href={`tel:${x.n}`}>
+            <strong>{x.n}</strong>
+            <span>{x.l}</span>
+          </a>
+        ))}
+      </div>
+      <p className="muted small center-text sos-note">
+        {code === "EU" ? "Vérifie aussi le numéro d'urgence local." : `Numéros pour : ${name}.`}
+      </p>
     </div>
   );
 }
 
-export function Tile({ icon, title, value, sub, onClick, accent, badge }: {
-  icon: IconName; title: string; value?: ReactNode; sub?: ReactNode; onClick?: () => void; accent?: string; badge?: number;
-}) {
+/** Rappel court, à afficher partout où on pourrait compter sur l'appli seule. */
+export function EmergencyReminder({ className = "" }: { className?: string }) {
+  const { nums } = emergency();
+  const main = nums.length > 1 ? [nums[0], nums.find((x) => x.n === "112") ?? nums[1]] : nums;
+  const shown = main[0].n === main[1]?.n ? [main[0], nums[1]] : main;
   return (
-    <button className="tile spring" onClick={onClick} style={accent ? { ["--accent" as string]: accent } : undefined}>
-      <span className="tile-icon"><Icon name={icon} size={20} /></span>
-      {!!badge && <span className="badge">{badge}</span>}
-      <span className="tile-title">{title}</span>
-      {value !== undefined && <span className="tile-value">{value}</span>}
-      {sub && <span className="tile-sub">{sub}</span>}
-    </button>
+    <p className={className}>
+      Ne remplace pas les secours. En danger immédiat, appelle le{" "}
+      {shown.map((x, i) => <span key={x.n}>{i > 0 && " ou le "}<a href={`tel:${x.n}`}>{x.n}</a></span>)}.
+    </p>
   );
 }
 

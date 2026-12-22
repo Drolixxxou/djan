@@ -1,5 +1,5 @@
-/* Tocsin — service worker : notifications push + fonctionnement hors ligne minimal. */
-const CACHE = "tocsin-v1";
+/* Djan — service worker : notifications push + fonctionnement hors ligne minimal. */
+const CACHE = "djan-v2";
 const SCOPE = self.registration.scope;
 
 self.addEventListener("install", (event) => {
@@ -43,10 +43,10 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let d = {};
-  try { d = event.data ? event.data.json() : {}; } catch { d = { title: "Tocsin", body: event.data ? event.data.text() : "" }; }
+  try { d = event.data ? event.data.json() : {}; } catch { d = { title: "Djan", body: event.data ? event.data.text() : "" }; }
   const isAlert = d.kind === "alert";
   event.waitUntil((async () => {
-    await self.registration.showNotification(d.title || "Tocsin", {
+    await self.registration.showNotification(d.title || "Djan", {
       body: d.body || "",
       tag: d.tag || undefined,
       renotify: !!d.tag,

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AlertSymbol } from "../components/AlertSymbol";
+import { APP_NAME } from "../config";
+import { Logo } from "../components/AlertSymbol";
 import { Icon } from "../components/Icon";
 import { TriggerModePicker } from "../components/TriggerModePicker";
 import { errorMessage, updateProfile } from "../lib/api";
@@ -57,8 +58,8 @@ export function Onboarding() {
 
       {step === 0 && (
         <section className="card">
-          <div className="ob-icon"><AlertSymbol size={84} /></div>
-          <h2>Bienvenue sur Tocsin</h2>
+          <div className="ob-icon"><Logo size={104} /></div>
+          <h2>Bienvenue sur {APP_NAME}</h2>
           <p className="muted">Comment tes proches t'appellent-ils ? Ce prénom apparaîtra dans les alertes.</p>
           <input className="input" placeholder="Ton prénom" maxLength={40} value={name}
             onChange={(e) => setName(e.target.value)} autoFocus onKeyDown={(e) => e.key === "Enter" && saveName()} />
@@ -80,7 +81,7 @@ export function Onboarding() {
       {step === 2 && (
         <section className="card">
           <h2>Dernière étape</h2>
-          <p className="muted">Pour que Tocsin marche vraiment, autorise ces deux choses.</p>
+          <p className="muted">Pour que {APP_NAME} marche vraiment, autorise ces deux choses.</p>
 
           <div className="perm">
             <span className="perm-icon"><Icon name="bell" /></span>
@@ -89,7 +90,7 @@ export function Onboarding() {
               <p className="muted small">Pour recevoir les alertes de tes proches.</p>
               {push === "needs-install" && (
                 <p className="warn small">
-                  Sur iPhone : ajoute d'abord Tocsin à l'écran d'accueil (bouton Partager puis « Sur l'écran d'accueil »),
+                  Sur iPhone : ajoute d'abord {APP_NAME} à l'écran d'accueil (bouton Partager puis « Sur l'écran d'accueil »),
                   puis ouvre-le depuis l'icône.
                 </p>
               )}
@@ -120,7 +121,7 @@ export function Onboarding() {
           )}
 
           {isIOS() && !isStandalone() && (
-            <p className="hint">Astuce iPhone : installe Tocsin sur l'écran d'accueil pour recevoir les alertes.</p>
+            <p className="hint">Astuce iPhone : installe {APP_NAME} sur l'écran d'accueil pour recevoir les alertes.</p>
           )}
 
           <button className="btn primary big spring" onClick={finish}>C'est parti</button>

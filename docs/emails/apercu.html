@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djan : modèles d'e-mail</title>
+<style>
+  body { margin: 0; padding: 24px; background: #dcdfea; font-family: Arial, Helvetica, sans-serif; color: #1b1f3b; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; align-items: start; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  @media (max-width: 480px) { body { padding: 16px 0; } h1, h2 { padding: 0 14px; } iframe { border-radius: 0; } }
+  iframe { width: 100%; border: 0; border-radius: 12px; background: #fff; display: block; }
+</style>
+</head>
+<body>
+<h1>Trois modèles pour l'e-mail du code</h1>
+<div class="grid" id="grid"></div>
+<script type="module">
+  // Le vrai code remplace {{ .Token }} dans Supabase ; ici on met un exemple.
+  const models = [["1. Clair et rassurant", "code-1-clair.html"], ["2. Sombre, comme l'application", "code-2-sombre.html"], ["3. Très simple", "code-3-simple.html"]];
+  for (const [title, file] of models) {
+    const html = (await (await fetch(file + "?raw-preview")).text()).replaceAll("{{ .Token }}", "48291637");
+    const box = document.createElement("section");
+    box.innerHTML = `<h2>${title}</h2>`;
+    const frame = document.createElement("iframe");
+    frame.title = title;
+    frame.srcdoc = `<body style="margin:0">${html}</body>`;
+    frame.onload = () => { frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px"; };
+    box.append(frame);
+    document.getElementById("grid").append(box);
+  }
+</script>
+</body>
+</html>

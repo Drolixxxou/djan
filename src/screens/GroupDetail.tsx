@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { APP_NAME } from "../config";
 import { Icon } from "../components/Icon";
-import { Avatar, Confirm, copyText, hashTone, Sheet, Spinner } from "../components/ui";
+import { Avatar, Confirm, copyText, Sheet, Spinner } from "../components/ui";
 import * as api from "../lib/api";
 import { displayName, timeAgo } from "../lib/format";
 import { on } from "../lib/live";
@@ -47,9 +48,9 @@ export function GroupDetail({ id }: { id: string }) {
   }
 
   const share = async () => {
-    const text = `Rejoins le groupe « ${group.name} » sur Tocsin avec le code : ${group.invite_code}`;
+    const text = `Rejoins le groupe « ${group.name} » sur ${APP_NAME} avec le code : ${group.invite_code}`;
     if (navigator.share) {
-      try { await navigator.share({ title: "Tocsin", text }); return; } catch { /* annulé */ }
+      try { await navigator.share({ title: APP_NAME, text }); return; } catch { /* annulé */ }
     }
     const ok = await copyText(text);
     toast(ok ? "Invitation copiée, colle-la dans un message." : "Impossible de copier.", ok ? "success" : "error");
@@ -108,7 +109,7 @@ export function GroupDetail({ id }: { id: string }) {
           <h3 className="card-title">Demandes à valider <span className="badge static">{requests.length}</span></h3>
           {requests.map((r) => (
             <div key={r.id} className="person">
-              <Avatar name={displayName(r.display_name)} size={38} tone={hashTone(r.user_id)} />
+              <Avatar name={displayName(r.display_name)} size={38} />
               <span className="grow">
                 <strong>{displayName(r.display_name)}</strong>
                 <span className="muted small">{timeAgo(r.created_at)}</span>
@@ -126,7 +127,7 @@ export function GroupDetail({ id }: { id: string }) {
           const canManage = isAdmin && m.role !== "owner" && m.user_id !== userId;
           return (
             <div key={m.user_id} className="person">
-              <Avatar name={displayName(m.display_name)} size={38} tone={hashTone(m.user_id)} />
+              <Avatar name={displayName(m.display_name)} size={38} />
               <span className="grow">
                 <strong>{displayName(m.display_name)}{m.user_id === userId && " (toi)"}</strong>
               </span>

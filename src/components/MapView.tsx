@@ -22,7 +22,7 @@ export function MapView({ target, me, label }: Props) {
     map.current = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([46.6, 2.4], 5);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "© OpenStreetMap",
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>',
     }).addTo(map.current);
     L.control.zoom({ position: "bottomright" }).addTo(map.current);
     return () => {
@@ -44,7 +44,7 @@ export function MapView({ target, me, label }: Props) {
         icon: L.divIcon({ className: "map-target", html: `<span class="pulse"></span><span class="core"></span>`, iconSize: [24, 24] }),
         title: label,
       }).addTo(m);
-      circle.current = L.circle(ll, { radius: target.accuracy ?? 30, color: "#FF3B4E", weight: 1, fillOpacity: 0.12 }).addTo(m);
+      circle.current = L.circle(ll, { radius: target.accuracy ?? 30, color: "#e30a17", weight: 2, fillOpacity: 0.12 }).addTo(m);
     } else {
       targetMarker.current.setLatLng(ll);
       circle.current?.setLatLng(ll).setRadius(target.accuracy ?? 30);

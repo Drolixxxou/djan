@@ -17,6 +17,11 @@ export function rememberPosition(p: Position) {
   try { localStorage.setItem(LAST_KEY, JSON.stringify(p)); } catch { /* stockage plein */ }
 }
 
+/** Efface la dernière position gardée sur l'appareil (déconnexion, compte supprimé). */
+export function forgetPosition() {
+  localStorage.removeItem(LAST_KEY);
+}
+
 /** Dernière position connue si elle a moins de `maxAgeMs`. */
 export function lastKnownPosition(maxAgeMs = 2 * 60 * 1000): Position | null {
   try {

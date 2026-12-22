@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djan : 4 styles à comparer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800;900&family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d3d6db; color: #17191d; font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; padding: 20px 12px 48px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.page-title { font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 18px; }
+.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 16px; }
+.style { width: 218px; display: flex; flex-direction: column; gap: 14px; }
+.style h2 { font-size: 21px; line-height: 1.2; }
+.style > p { font-size: 15px; line-height: 1.4; min-height: 63px; }
+.phone { width: 375px; height: 780px; zoom: .58; border-radius: 44px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 0 8px #17191d; margin: 8px 0; }
+.phone svg { display: block; }
+.nav { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 78px; align-items: center; flex-shrink: 0; }
+.nav span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.nav svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.press { transition: transform .15s ease-out; }
+.press:active { transform: scale(.96); }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.numbers span { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 68px; font-size: 12.5px; font-weight: 600; line-height: 1.1; }
+.numbers b { font-size: 25px; line-height: 1.15; }
+.map { height: 220px; overflow: hidden; }
+.map svg { width: 100%; height: 100%; }
+
+/* 1. Grand jour */
+.jour { background: #d9e8f7; color: #0d2a52; font-family: "Atkinson Hyperlegible Next", sans-serif; }
+.jour .head { display: flex; justify-content: space-between; align-items: center; padding: 34px 22px 0; }
+.jour .group { font-size: 29px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.jour .me { width: 46px; height: 46px; border-radius: 50%; background: #0d2a52; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 19px; }
+.jour .circle { position: relative; width: 335px; height: 335px; margin: 22px auto 0; border-radius: 50%; background: #c3d9f0; }
+.jour .btn-alert { position: absolute; inset: 62px; border-radius: 50%; background: #d8203a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; box-shadow: 0 9px 0 #a01228; }
+.jour .face { position: absolute; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 23px; border: 4px solid #d9e8f7; }
+.jour .f1 { left: 136px; top: -8px; background: #ffc83d; }
+.jour .f2 { left: 8px; bottom: 34px; background: #fff; }
+.jour .f3 { right: 8px; bottom: 34px; background: #8fd3a8; }
+.jour .who { text-align: center; font-size: 19px; font-weight: 600; padding: 20px 26px 0; line-height: 1.35; }
+.jour .help { text-align: center; font-size: 15.5px; padding: 8px 30px 0; line-height: 1.4; color: #33507a; }
+.jour .state { margin: 18px 22px 0; background: #fff; border-radius: 16px; padding: 14px 16px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+.jour .state i { width: 13px; height: 13px; border-radius: 50%; background: #1d8a4e; flex-shrink: 0; }
+.jour .nav { background: #fff; color: #56709a; }
+.jour .nav .on { color: #0d2a52; }
+.jour.alert { background: #fff; }
+.jour .top { background: #d8203a; color: #fff; padding: 40px 24px 24px; }
+.jour .top strong { display: block; font-size: 35px; line-height: 1.1; font-weight: 800; }
+.jour .top span { font-size: 16px; display: block; margin-top: 8px; }
+.jour .body { padding: 16px 20px; display: flex; flex-direction: column; gap: 13px; }
+.jour .map { border-radius: 18px; }
+.jour .go { height: 62px; border-radius: 16px; background: #0d2a52; color: #fff; font-size: 20px; font-weight: 800; }
+.jour .mute { height: 50px; border-radius: 16px; background: #d9e8f7; font-size: 17px; font-weight: 600; }
+.jour .warn { font-size: 15.5px; line-height: 1.4; }
+.jour .numbers span { background: #fbe0e3; color: #a01228; border-radius: 14px; }
+
+/* 2. Veilleuse */
+.nuit { background: #2b1b45; color: #fff3da; font-family: "Bricolage Grotesque", sans-serif; }
+.nuit .head { display: flex; justify-content: space-between; align-items: center; padding: 34px 24px 0; }
+.nuit .group { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.nuit .me { width: 46px; height: 46px; border-radius: 15px; background: #45306a; display: grid; place-items: center; font-weight: 800; font-size: 19px; }
+.nuit .house { position: relative; margin-top: 10px; height: 460px; }
+.nuit .house > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nuit .win { position: absolute; top: 146px; width: 74px; height: 74px; border-radius: 14px; background: #ffcb57; color: #3c2305; display: grid; place-items: center; font-weight: 700; font-size: 17px; box-shadow: 0 0 34px rgba(255, 203, 87, .42); }
+.nuit .btn-alert { position: absolute; left: 82px; top: 238px; width: 211px; height: 211px; border-radius: 50%; background: #f2495c; color: #fff; font-size: 37px; font-weight: 800; letter-spacing: -.02em; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 0 12px #2b1b45; }
+.nuit .who { text-align: center; font-size: 18px; font-weight: 500; padding: 12px 26px 0; line-height: 1.35; }
+.nuit .help { text-align: center; font-size: 15px; padding: 6px 30px 0; line-height: 1.4; color: #cdbce6; }
+.nuit .nav { background: #21143a; color: #a893c9; }
+.nuit .nav .on { color: #ffcb57; }
+.nuit .top { padding: 42px 24px 4px; }
+.nuit .top strong { display: block; font-size: 41px; line-height: 1.02; font-weight: 800; letter-spacing: -.03em; color: #ffcb57; }
+.nuit .top span { font-size: 16px; display: block; margin-top: 10px; }
+.nuit .body { padding: 16px 20px; display: flex; flex-direction: column; gap: 13px; }
+.nuit .map { border-radius: 26px; }
+.nuit .go { height: 64px; border-radius: 32px; background: #f2495c; color: #fff; font-size: 21px; font-weight: 800; }
+.nuit .mute { height: 50px; border-radius: 25px; background: #45306a; font-size: 17px; font-weight: 700; }
+.nuit .warn { font-size: 15.5px; line-height: 1.4; }
+.nuit .numbers span { background: #45306a; border-radius: 20px; }
+.nuit .numbers b { color: #ffcb57; }
+
+/* 3. Signal */
+.signal { background: #fff; color: #14161a; font-family: "Barlow", sans-serif; }
+.signal .slab { background: #d40f1f; color: #fff; height: 500px; padding: 36px 24px 26px; display: flex; flex-direction: column; text-align: left; width: 100%; border-radius: 0 0 44px 44px; }
+.signal .tabs { display: flex; gap: 22px; font-size: 21px; font-weight: 600; }
+.signal .tabs span { padding-bottom: 5px; opacity: .85; }
+.signal .tabs .on { border-bottom: 4px solid #fff; opacity: 1; font-weight: 700; }
+.signal .word { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 148px; line-height: .86; letter-spacing: -.025em; margin-top: auto; }
+.signal .slab svg { align-self: flex-end; margin-top: 4px; }
+.signal .who { font-size: 20px; font-weight: 600; line-height: 1.3; margin-top: 16px; }
+.signal .help { font-size: 16px; line-height: 1.4; padding: 18px 24px 0; }
+.signal .line { display: flex; justify-content: space-between; align-items: center; margin: 14px 24px 0; padding: 14px 0 0; font-size: 19px; font-weight: 700; border-top: 2px solid #14161a; }
+.signal .line b { color: #13713c; }
+.signal .nav { background: #14161a; color: #b9bdc6; font-weight: 600; }
+.signal .nav .on { color: #fff; }
+.signal .top { background: #ffd200; padding: 40px 24px 20px; }
+.signal .top strong { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 66px; line-height: .9; letter-spacing: -.015em; }
+.signal .top span { font-size: 17px; font-weight: 600; display: block; margin-top: 10px; }
+.signal .map { height: 236px; }
+.signal .body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.signal .go { height: 66px; border-radius: 10px; background: #d40f1f; color: #fff; font-size: 23px; font-weight: 700; }
+.signal .mute { height: 50px; border-radius: 10px; border: 2px solid #14161a; font-size: 18px; font-weight: 700; }
+.signal .warn { font-size: 16px; line-height: 1.35; font-weight: 500; }
+.signal .numbers span { background: #14161a; color: #fff; border-radius: 10px; }
+.signal .numbers b { font-family: "Barlow Condensed", sans-serif; font-size: 30px; line-height: 1; }
+
+/* 4. Trois couleurs : vert = calme, orange = annulable, rouge = alerte */
+.intro { max-width: 797px; margin: 0 auto 6px; }
+.intro h2 { font-size: 21px; }
+.intro p { font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.others { max-width: 797px; margin: 40px auto 12px; font-size: 21px; }
+.style.tri-col > p { min-height: 0; }
+.tri { font-family: "Gabarito", sans-serif; color: #fff; padding: 0 24px; }
+.tri .head { display: flex; justify-content: space-between; align-items: center; padding-top: 34px; font-size: 21px; font-weight: 700; }
+.tri .me { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-weight: 800; font-size: 19px; }
+.tri .big { font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -.015em; margin-top: 20px; }
+.tri .txt { font-size: 18px; line-height: 1.35; font-weight: 500; margin-top: 10px; }
+.tri .round { width: 268px; height: 268px; border-radius: 50%; margin: 26px auto 0; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+.tri.vert { background: radial-gradient(circle at 50% 365px, #00843f 0 150px, #006a33 200px, #004a24 270px, #002613 370px, #000a05 500px); color: #fff; }
+.tri.vert .round { background: #ff6a00; color: #000; font-size: 42px; font-weight: 900; box-shadow: 0 0 0 14px #000; }
+.tri.vert .hold { text-align: center; font-size: 17px; font-weight: 700; margin-top: 30px; }
+.tri.vert .sec { text-align: center; font-size: 15.5px; font-weight: 500; margin-top: 4px; }
+.tri.vert .nav { margin: auto -24px 0; background: #000; color: #b9c4bd; }
+.tri.vert .nav .on { color: #fff; }
+.tri.orange { background: #ff6a00; color: #000; }
+.tri.orange .round { background: conic-gradient(#000 0 62%, #ffb380 62%); position: relative; }
+.tri.orange .round span { position: relative; font-size: 150px; font-weight: 900; line-height: 1; }
+.tri.orange .round::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: #ff6a00; }
+.tri.orange .cancel { height: 78px; border-radius: 39px; background: #000; color: #fff; font-size: 26px; font-weight: 800; width: 100%; margin-top: 30px; flex-shrink: 0; }
+.tri.orange .sec { font-size: 16px; line-height: 1.35; font-weight: 500; margin-top: 16px; text-align: center; }
+.tri.rouge { background: #e30a17; }
+.tri.rouge .map { border-radius: 26px; margin-top: 18px; height: 206px; flex-shrink: 0; }
+.tri.rouge .go { height: 68px; border-radius: 34px; background: #fff; color: #c00310; font-size: 25px; font-weight: 800; width: 100%; margin-top: 16px; flex-shrink: 0; }
+.tri.rouge .warn { font-size: 16px; line-height: 1.35; font-weight: 500; margin: 14px 0; }
+.tri.rouge .numbers span { background: #a3000b; border-radius: 20px; }
+.tri.rouge .mute { height: 50px; border-radius: 25px; border: 2px solid #fff; font-size: 18px; font-weight: 700; width: 100%; margin-top: 14px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bell" viewBox="0 0 120 120">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"><path d="M22 34c-6 8-8 17-7 27M98 34c6 8 8 17 7 27"/><circle cx="60" cy="16" r="7" stroke-width="5"/></g>
+    <path fill="currentColor" d="M60 21c-17 0-28 13-28 30v15c0 6-3 11-8 15-3 2-1 7 3 7h66c4 0 6-5 3-7-5-4-8-9-8-15V51c0-17-11-30-28-30z"/><circle cx="60" cy="97" r="9" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M19 14c2 1 3 3 3 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+</svg>
+
+<h1 class="page-title">Quel style pour Djan ?</h1>
+<div class="intro"><h2>4. Trois couleurs</h2><p>La couleur dit tout de suite où on en est : vert quand tout va bien, orange quand tu peux encore annuler, rouge quand un proche a besoin d'aide.</p></div>
+<div class="grid" id="tri"></div>
+<h2 class="others">Les 3 premiers styles</h2>
+<main class="grid" id="grid"></main>
+
+<script>
+const nav = `<div class="nav">${[["home", "Accueil"], ["users", "Groupes"], ["clock", "Historique"], ["set", "Réglages"]]
+  .map(([i, t], n) => `<span class="${n ? "" : "on"}"><svg><use href="#i-${i}"/></svg>${t}</span>`).join("")}</div>`;
+const bell = (s) => `<svg width="${s}" height="${s}"><use href="#bell"/></svg>`;
+const help = `<p class="help">Maintiens le bouton 1 seconde. En danger immédiat, appelle le 17 ou le 112.</p>`;
+const map = (fond, rue, eau, bati, point) => `<div class="map"><svg viewBox="0 0 340 220" preserveAspectRatio="xMidYMid slice">
+  <rect width="340" height="220" fill="${fond}"/><path d="M-10 190C80 150 130 215 350 150V230H-10z" fill="${eau}"/>
+  <g fill="${bati}"><path d="M20 20h70v45H20zM112 14h60v52h-60zM200 26h54v40h-54zM276 16h60v56h-60zM24 92h58v44H24zM232 98h72v34h-72z"/></g>
+  <g stroke="${rue}" stroke-width="12" fill="none"><path d="M-10 80L350 84M100 -10L98 175M188 -10L196 165M264 -10L262 160M-10 148L350 142"/></g>
+  <circle cx="160" cy="104" r="26" fill="${point}" opacity=".28"/><circle cx="160" cy="104" r="12" fill="${point}" stroke="#fff" stroke-width="4"/></svg></div>`;
+const alertBody = (m) => `${m ? m : ""}<button class="go press">J'y vais</button>
+  <p class="warn"><b>Appelle les secours et ne te mets pas en danger.</b> N'y va que si c'est sans risque pour toi.</p>
+  <div class="numbers"><span><b>17</b>Police</span><span><b>15</b>Samu</span><span><b>18</b>Pompiers</span><span><b>112</b>Urgences</span></div>
+  <button class="mute press">Couper la sirène</button>`;
+
+const styles = [
+  { nom: "1. Grand jour", texte: "Clair et rassurant. Tes proches sont autour du bouton.",
+    accueil: `<div class="phone jour"><div class="head"><span class="group">Famille</span><span class="me">A</span></div>
+      <div class="circle"><button class="btn-alert press">${bell(84)}Alerte</button><span class="face f1">M</span><span class="face f2">P</span><span class="face f3">L</span></div>
+      <p class="who">Maman, Papa et Léa seront prévenus.</p>${help}
+      <div class="state"><i></i>Notifications et position activées</div>${nav}</div>`,
+    alerte: `<div class="phone jour alert"><div class="top"><strong>Maman a besoin d'aide</strong><span>Alerte Famille, à l'instant</span></div>
+      <div class="body">${alertBody(map("#eaf1f8", "#fff", "#a9cdee", "#d5e0ec", "#d8203a"))}</div></div>` },
+  { nom: "2. Veilleuse", texte: "Une maison la nuit. Une fenêtre allumée pour chaque proche.",
+    accueil: `<div class="phone nuit"><div class="head"><span class="group">Famille</span><span class="me">A</span></div>
+      <div class="house"><svg viewBox="0 0 375 460" preserveAspectRatio="none"><path d="M187 14L372 132H338V460H37V132H3z" fill="#45306a"/><path d="M262 28h38v52l-38-24z" fill="#45306a"/></svg>
+        <span class="win" style="left:58px">Maman</span><span class="win" style="left:151px">Papa</span><span class="win" style="left:244px">Léa</span>
+        <button class="btn-alert press">${bell(86)}Alerte</button></div>
+      <p class="who">Maman, Papa et Léa seront prévenus.</p>${help}${nav}</div>`,
+    alerte: `<div class="phone nuit"><div class="top"><strong>Maman a besoin d'aide</strong><span>Alerte Famille, à l'instant</span></div>
+      <div class="body">${alertBody(map("#38265a", "#59427f", "#23345f", "#45306a", "#ffcb57"))}</div></div>` },
+  { nom: "3. Signal", texte: "Direct, comme un panneau. Tout le haut de l'écran est le bouton.",
+    accueil: `<div class="phone signal"><button class="slab press"><span class="tabs"><span class="on">Famille</span><span>Les potes</span></span>
+        ${bell(150)}<span class="word">Alerte</span><span class="who">Maman, Papa et Léa seront prévenus.</span></button>
+      ${help}<div class="line"><span>Notifications et position</span><b>Prêtes</b></div>${nav}</div>`,
+    alerte: `<div class="phone signal"><div class="top"><strong>Maman a besoin d'aide</strong><span>Alerte Famille, à l'instant</span></div>
+      ${map("#eceef1", "#fff", "#b5d3ea", "#d6d9df", "#d40f1f")}<div class="body">${alertBody("")}</div></div>` },
+];
+document.getElementById("tri").innerHTML = [
+  ["Vert : l'accueil", `<div class="phone tri vert"><div class="head"><span>Famille</span><span class="me">A</span></div>
+    <p class="big">Tout est calme</p><p class="txt">Maman, Papa et Léa seront prévenus si tu appuies.</p>
+    <button class="round press">${bell(104)}Alerte</button>
+    <p class="hold">Maintiens le bouton 1 seconde</p><p class="sec">En danger immédiat, appelle le 17 ou le 112.</p>${nav}</div>`],
+  ["Orange : tu peux annuler", `<div class="phone tri orange"><div class="head"><span>Alerte envoyée</span></div>
+    <p class="big">Tes proches sont prévenus</p><p class="txt">L'alerte est partie vers Famille.</p>
+    <div class="round"><span>7</span></div>
+    <button class="cancel press">Annuler l'alerte</button>
+    <p class="sec">Sans annulation, l'alerte reste active et ta position est partagée en direct.</p></div>`],
+  ["Rouge : un proche a besoin d'aide", `<div class="phone tri rouge"><div class="head"><span>Alerte Famille, à l'instant</span></div>
+    <p class="big">Maman a besoin d'aide</p>${map("#f3e6e2", "#fff", "#b9d3e6", "#e2cfc9", "#e30a17")}
+    <button class="go press">J'y vais</button>
+    <p class="warn"><b>Appelle les secours et ne te mets pas en danger.</b> N'y va que si c'est sans risque pour toi.</p>
+    <div class="numbers"><span><b>17</b>Police</span><span><b>15</b>Samu</span><span><b>18</b>Pompiers</span><span><b>112</b>Urgences</span></div>
+    <button class="mute press">Couper la sirène</button></div>`],
+].map(([nom, ecran]) => `<section class="style tri-col"><p>${nom}</p>${ecran}</section>`).join("");
+document.getElementById("grid").innerHTML = styles.map((s) =>
+  `<section class="style"><h2>${s.nom}</h2><p>${s.texte}</p>${s.accueil}${s.alerte}</section>`).join("");
+</script>
+</body>
+</html>

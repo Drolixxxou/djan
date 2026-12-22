@@ -1,4 +1,5 @@
 import { navigate, type Route } from "../lib/router";
+import { APP_NAME } from "../config";
 import { useApp } from "../lib/store";
 import { Logo } from "./AlertSymbol";
 import { Icon, type IconName } from "./Icon";
@@ -16,7 +17,7 @@ export function BottomNav({ route }: { route: Route }) {
   const current = route.name === "group" ? "groups" : route.name;
   return (
     <nav className="tabbar" aria-label="Navigation principale">
-      <div className="tabbar-brand"><Logo size={40} /><span>Tocsin</span></div>
+      <div className="tabbar-brand"><Logo size={40} /><span>{APP_NAME}</span></div>
       {TABS.map((t) => (
         <button key={t.key} className={`tab spring ${current === t.key ? "active" : ""}`}
           onClick={() => navigate(t.path)} aria-current={current === t.key ? "page" : undefined}>

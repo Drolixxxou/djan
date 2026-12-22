@@ -1,10 +1,10 @@
 {
-  "name": "tocsin",
-  "productName": "Tocsin",
-  "version": "0.1.1",
+  "name": "djan",
+  "productName": "Djan",
+  "version": "1.0.0",
   "private": true,
-  "description": "Tocsin â€” un appui, tes proches accourent. Application d'alerte familiale open source.",
-  "author": "Tocsin",
+  "description": "Djan — un appui, tes proches accourent. Application d'alerte familiale open source.",
+  "author": "Naïl Bekdas",
   "license": "MIT",
   "type": "module",
   "main": "electron/main.cjs",
@@ -16,26 +16,26 @@
     "desktop": "vite build --outDir dist-desktop && electron .",
     "desktop:build": "vite build --outDir dist-desktop && electron-builder --win --publish never"
   },
-  "//": "Tout est en devDependencies : le code est regroupÃ© par Vite, l'app PC n'embarque donc aucun node_modules.",
+  "//": "L'interface est regroupée par Vite (devDependencies). Seul electron-updater est embarqué dans l'app PC.",
   "devDependencies": {
-    "@fontsource-variable/outfit": "^5.1.0",
+    "@fontsource-variable/gabarito": "^5.3.1",
     "@supabase/supabase-js": "^2.49.0",
-    "leaflet": "^1.9.4",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
     "@types/leaflet": "^1.9.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
+    "leaflet": "^1.9.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "sharp": "^0.33.5",
     "typescript": "^5.7.0",
     "vite": "^6.0.0"
   },
   "build": {
     "appId": "app.tocsin.desktop",
-    "productName": "Tocsin",
+    "productName": "Djan",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -50,18 +50,28 @@
         "nsis"
       ],
       "icon": "build/icon.png",
-      "artifactName": "Tocsin-Setup-${version}.${ext}"
+      "artifactName": "Djan-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Tocsin"
-    }
+      "shortcutName": "Djan"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Drolixxxou",
+        "repo": "tocsin"
+      }
+    ]
   },
   "allowScripts": {
     "electron@33.4.11": true,
     "sharp@0.33.5": true,
     "esbuild@0.25.12": true
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

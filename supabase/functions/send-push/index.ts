@@ -116,7 +116,7 @@ async function handle(payload: Record<string, string>) {
       ]);
       return sendTo(to, {
         title: `🚨 ALERTE · ${group}`,
-        body: `${name} a besoin de ton aide, dépêche-toi d'aller l'aider !`,
+        body: `${name} a besoin d'aide ! Ouvre l'alerte, préviens les secours et ne te mets pas en danger.`,
         url: `#/alert/${a.id}`,
         tag: `alert-${a.id}`,
         kind: "alert",
@@ -133,7 +133,7 @@ async function handle(payload: Record<string, string>) {
         ? `✅ Fausse alerte : ${name} a annulé l'alerte. Tout va bien.`
         : `✅ ${name} a terminé l'alerte.`;
       return sendTo(to, {
-        title: `Tocsin · ${group}`, body, url: `#/alert/${a.id}`, tag: `alert-${a.id}`, kind: "closed",
+        title: `Djan · ${group}`, body, url: `#/alert/${a.id}`, tag: `alert-${a.id}`, kind: "closed",
       }, "high");
     }
     case "response": {
@@ -148,7 +148,7 @@ async function handle(payload: Record<string, string>) {
         members(a.group_id, { exclude: [payload.user_id] }),
       ]);
       return sendTo(to, {
-        title: `Tocsin · ${group}`,
+        title: `Djan · ${group}`,
         body: `🏃 ${responder} part aider ${sender}.`,
         url: `#/alert/${a.id}`,
         tag: `resp-${a.id}-${payload.user_id}`,
@@ -163,8 +163,8 @@ async function handle(payload: Record<string, string>) {
         nameOf(r.user_id), groupName(r.group_id), members(r.group_id, { adminsOnly: true }),
       ]);
       return sendTo(to, {
-        title: `Tocsin · ${group}`,
-        body: `👋 ${name} demande à rejoindre ${group}. Ouvre Tocsin pour valider.`,
+        title: `Djan · ${group}`,
+        body: `👋 ${name} demande à rejoindre ${group}. Ouvre Djan pour valider.`,
         url: `#/groups/${r.group_id}`,
         tag: `join-${r.id}`,
         kind: "join",
@@ -177,7 +177,7 @@ async function handle(payload: Record<string, string>) {
       const group = await groupName(r.group_id);
       const approved = r.status === "approved";
       return sendTo([r.user_id], {
-        title: "Tocsin",
+        title: "Djan",
         body: approved
           ? `🎉 Tu fais maintenant partie de « ${group} ».`
           : `Ta demande pour rejoindre « ${group} » a été refusée.`,
@@ -185,6 +185,31 @@ async function handle(payload: Record<string, string>) {
         tag: `join-${r.id}`,
         kind: "join",
       }, "normal");
+    }
+    case "parent_consent": {
+      // Un enfant a donné l'e-mail d'un parent : on envoie un lien au parent.
+      const { data: c } = await db.rpc("consent_target", { p_id: payload.consent_id });
+      if (!c?.email) return { skipped: true };
+      // Lettres seulement : le prénom part dans un e-mail, il ne doit pas contenir de lien.
+      const child = String(c.child_name ?? "").replace(/[^\p{L}\p{M}' -]/gu, "").trim() || "Un enfant";
+      const { data: site } = await db.rpc("get_app_config", { p_key: "site_url" });
+      const { error } = await db.auth.admin.inviteUserByEmail(c.email, {
+        redirectTo: site ?? undefined,
+        data: { child_name: child },
+      });
+      if (!error) return { invited: true };
+      // Le parent a déjà un compte : la demande l'attend dans l'appli, on le prévient.
+      if (!c.parent_id) {
+        console.error("invite_error", error.message);
+        return { invited: false };
+      }
+      return sendTo([c.parent_id], {
+        title: "Djan",
+        body: `${child} demande ton accord pour utiliser Djan.`,
+        url: "#/enfants",
+        tag: `consent-${payload.consent_id}`,
+        kind: "consent",
+      }, "high");
     }
     default:
       return { skipped: true };
@@ -221,7 +246,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await db.auth.getUser(jwt);
     if (!user) return json({ error: "unauthorized" }, 401);
     const result = await sendTo([user.id], {
-      title: "Tocsin",
+      title: "Djan",
       body: "🔔 Les notifications fonctionnent sur cet appareil.",
       url: "#/settings",
       tag: "test",
